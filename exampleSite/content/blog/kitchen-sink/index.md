@@ -1,8 +1,11 @@
 ---
 title: Kitchen sink
 date: 2024-03-14
+doi: 10.5281/zenodo.0000000
 author: "Hugo Igloo"
 subtitle: Every markdown feature the theme renders, on one page
+image_alt: A penguin in a striped scarf, the Igloo theme mascot
+seo: A single post exercising every render hook, shortcode and markdown construct the Igloo theme supports.
 toc: true
 tags:
     - igloo

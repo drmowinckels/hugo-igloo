@@ -801,6 +801,28 @@ blockquote {
 }
 
 // -------------------------------------------------------------------------
+// Citation block
+//
+// It sits outside .uk-markdown, so it does not inherit the prose code styles.
+// -------------------------------------------------------------------------
+
+.citation-heading {
+  font-size: .8rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ig-muted);
+  margin: 0 0 .5rem;
+}
+
+.citation-bibtex {
+  overflow-x: auto;
+  font-size: .8rem;
+  line-height: 1.5;
+  white-space: pre;
+  margin: 0;
+}
+
+// -------------------------------------------------------------------------
 // Post navigation and related posts
 // -------------------------------------------------------------------------
 
