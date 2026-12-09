@@ -25,7 +25,7 @@
         {{ $processed := .Process "fit 400x400" }}
         {{ with $processed }}
         <div class="timeline-img"
-            style="background: url('{{ .Permalink }}') center no-repeat;"
+            style="background-image: url('{{ .RelPermalink }}');"
         ></div>
         {{ end }}
       {{ end }}

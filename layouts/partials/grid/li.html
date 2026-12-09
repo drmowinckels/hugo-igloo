@@ -10,7 +10,7 @@
     {{ $filled := $image.Fill "250x289 Center webp q85" }}
     <li class="list-item {{ $page.Site.Params.aesthetics.thumbShape }}"
             data-tags="{{ range $page.Params.tags }}{{ . | urlize}} {{ end }}"
-            style="background-image: url({{ $filled.Permalink }});"
+            style="background-image: url({{ $filled.RelPermalink }});"
         >
         {{ if $overlay.Get "overlay" }}
         <a href="{{ $page.Permalink }}" >
