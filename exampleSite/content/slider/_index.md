@@ -1,5 +1,5 @@
 ---
 title: Slider
-home: slider
+home: true
 weight: 3
 ---

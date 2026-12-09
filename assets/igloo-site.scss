@@ -801,6 +801,86 @@ blockquote {
 }
 
 // -------------------------------------------------------------------------
+// Post navigation and related posts
+// -------------------------------------------------------------------------
+
+.post-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 4rem 0 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ig-border);
+
+  @media (max-width: $breakpoint-small) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.post-nav-next { text-align: right; }
+
+.post-nav-link {
+  display: inline-block;
+  text-decoration: none;
+  max-width: 100%;
+
+  &:hover .post-nav-title,
+  &:focus-visible .post-nav-title { text-decoration: underline; }
+}
+
+.post-nav-label {
+  display: block;
+  font-family: var(--ig-font-heading);
+  font-size: .75rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ig-muted);
+  margin-bottom: .25rem;
+}
+
+.post-nav-title {
+  font-family: var(--ig-font-heading);
+  color: var(--ig-link);
+  overflow-wrap: anywhere;
+}
+
+.related-posts-title {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+// -------------------------------------------------------------------------
+// Footer links
+// -------------------------------------------------------------------------
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+
+  @media (min-width: $breakpoint-medium) {
+    justify-content: flex-end;
+  }
+}
+
+.footer-social {
+  display: flex;
+  gap: .5rem;
+}
+
+.footer-social .uk-icon-button,
+.footer-rss {
+  color: var(--ig-banner-text);
+  background-color: rgba(0, 0, 0, .2);
+
+  &:hover, &:focus-visible {
+    color: var(--ig-banner-text);
+    background-color: rgba(0, 0, 0, .4);
+  }
+}
+
+// -------------------------------------------------------------------------
 // Table of contents
 //
 // A sticky rail to the right of the prose from the medium breakpoint up; a

@@ -1,29 +1,26 @@
+{{- /* Related posts, as a horizontal timeline slider. Expects a page. */ -}}
+{{- $related := site.RegularPages.Related . | first 5 -}}
+{{- with $related }}
 {{ page.Store.Set "uikit-slider" true }}
-
-<section id="related-posts">
-    <h2>Related Posts</h2>
-    <div uk-slider="finite: true">
-        <div class="uk-position-relative uk-visible-toggle slider-overlay-nav">
-            <ul class="uk-slider-items uk-child-width-1-2@s uk-child-width-1-3@m">
-                {{- range .Site.RegularPages.Related . | first 5 }}
-                <li>
-                    <div class="uk-card uk-card-default uk-card-hover">
-                        <div class="uk-card-media-top">
-                            {{ with .Params.image }}
-                            <img src="{{ . }}" alt="{{ $.Title }}">
-                            {{ end }}
-                        </div>
-                        <div class="uk-card-body">
-                            <h3 class="uk-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-                            <p>{{ .Summary | plainify }}</p>
-                        </div>
-                    </div>
-                </li>
-                {{- end }}
-            </ul>               
-            <a class="uk-position-center-left uk-position-small uk-hidden-hover" href="#" uk-slidenav-previous uk-slider-item="previous" aria-label="{{ i18n "previous" }}"></a>
-            <a class="uk-position-center-right uk-position-small uk-hidden-hover" href="#" uk-slidenav-next uk-slider-item="next" aria-label="{{ i18n "next" }}"></a>
+<section class="section related-posts" aria-labelledby="related-posts-title">
+    <div class="uk-section">
+        <div class="uk-container uk-container-small">
+            <h2 id="related-posts-title" class="related-posts-title">{{ i18n "related_posts" }}</h2>
         </div>
-        <ul class="uk-slider-nav uk-dotnav uk-flex-center uk-margin"></ul>
+        <div class="uk-position-relative uk-visible-toggle slider-overlay-nav timeline-horizontal" tabindex="-1"
+            uk-slider="clsActivated: uk-transition-active; center: true">
+            <ul class="uk-slider-items uk-grid">
+                {{ range . }}
+                <li class="uk-width-3-4">
+                    {{ partial "timeline/horiz-li.html" (partial "funcs/page2timeline.html" .) }}
+                </li>
+                {{ end }}
+            </ul>
+            <a class="uk-position-center-left uk-position-small" href uk-slidenav-previous
+                uk-slider-item="previous" aria-label="{{ i18n "previous" }}"></a>
+            <a class="uk-position-center-right uk-position-small" href uk-slidenav-next
+                uk-slider-item="next" aria-label="{{ i18n "next" }}"></a>
+        </div>
     </div>
 </section>
+{{- end }}

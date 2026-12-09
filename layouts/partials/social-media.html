@@ -1,6 +1,8 @@
-{{- /* One social link. Expects a dict with `link`, `icon` and optionally
-       `text` (used as the accessible name) and `icon_pack`. */ -}}
-{{- with .link -}}
+{{- /* One social link. Accepts `link` or `url` for the href — the site-level
+       [[params.social]] entries use `url`, page-level social_media uses
+       `link`. `text` becomes the accessible name. */ -}}
+{{- $href := or .link .url -}}
+{{- with $href -}}
 <a href="{{ . }}"
     target="_blank"
     rel="noopener noreferrer"

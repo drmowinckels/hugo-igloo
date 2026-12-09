@@ -4,7 +4,7 @@ author: "Hugo Igloo"
 image: penguin.png
 weight: 1
 summary: I'm the frozen theme for your website needs!
-home: thumbnail
+home: true
 social_media: # see icons in https://getuikit.com/docs/icon
     - icon: "github"
       link:  https://github.com/drmowinckels

@@ -5,6 +5,9 @@
                 {{ if ( .Params.home_title | default true ) }}
                     {{ partial "home/banner.html" . }}
                 {{ end }}
+                {{- /* `home` is a boolean. Which partial renders the section
+                       comes from its type, which defaults to the section
+                       name: a `blog` section uses partials/home/blog.html. */ -}}
                 {{ $part := printf "home/%s.html" .Type }}
                 {{ partial $part . }}
             </div>

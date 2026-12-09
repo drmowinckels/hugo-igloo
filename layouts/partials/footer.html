@@ -12,7 +12,20 @@
                       <p>{{ . | markdownify }}</p>
                     {{ end }}
                 </div>
-                <div class="uk-width-1-2@m">
+                <div class="uk-width-1-2@m uk-text-right@m footer-links">
+                    {{ with site.Params.social }}
+                    <div class="footer-social">
+                        {{ range . }}{{ partial "social-media.html" . }}{{ end }}
+                    </div>
+                    {{ end }}
+
+                    {{ if site.Params.showRSSButton }}
+                      {{ with site.Home.OutputFormats.Get "rss" }}
+                      <a class="uk-icon-button footer-rss" href="{{ .RelPermalink }}"
+                         aria-label="{{ i18n "rss_feed" }}" uk-icon="rss"></a>
+                      {{ end }}
+                    {{ end }}
+
                     {{ partial "language.html" . }}
                 </div>
             </div>

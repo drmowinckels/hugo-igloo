@@ -19,10 +19,6 @@ defaultContentLanguageInSubdir = false
     [languages.no.params]
       subtitle = "en istapp-opplevelse"
 
-enforce_ssl             = true
-builddrafts             = false  # Include pages with draft status of true
-canonifyurls            = true   # Turns relative urls into absolutet]
-
 [[menu.main]]
    name    = "About"
    url     = "about"
@@ -58,7 +54,7 @@ canonifyurls            = true   # Turns relative urls into absolutet]
 
 [params]
     subtitle       = "an icicle experience"
-    showRSSButton  = false                   # Show rss button in navigation
+    showRSSButton  = true                    # Show an RSS link in the footer
     dateFormat     = "Jan 2, 2006"
 
     [params.footerSection]
@@ -106,39 +102,14 @@ canonifyurls            = true   # Turns relative urls into absolutet]
         theme = "light"
         lang = "en"
 
-    # Social icons appear in introduction and contact section. Add as many more as you like.
-    # Icon pack "fab" includes social network icons, see: https://fontawesome.com/icons?d=gallery&s=brands&m=free
-    # Icon pack "fas" includes solid style icons, see: https://fontawesome.com/icons?d=gallery&s=solid&m=free
+    # Site-wide social links, shown in the footer.
+    # `icon` without `icon_pack` uses a UIkit icon; with `icon_pack` it uses
+    # the theme's inline SVG set (see layouts/partials/icons/svg.html).
     [[params.social]]
-        url   = ""
-        icon  = "mastodon" # icon name without the 'fa-'
+        url       = "https://github.com/drmowinckels/hugo-igloo"
+        icon      = "github"
         icon_pack = "fab"
-    [[params.social]]
-        url   = ""
-        icon  = "twitter-square" # icon name without the 'fa-'
-        icon_pack = "fab"
-    [[params.social]]
-        url   = ""
-        icon  = "github-square" # icon name without the 'fa-'
-        icon_pack = "fab"
-    [[params.social]]
-        url   = ""
-        icon  = "linkedin" # icon name without the 'fa-'
-        icon_pack = "fab"
-
-    [[params.social]]
-        url   = ""
-        icon  = "stack-overflow" # icon name without the 'fa-'
-        icon_pack = "fab"
-    [[params.social]]
-        url   = ""
-        icon  = "orcid" # icon name without the 'fa-'
-        icon_pack = "fa-brands"
-    [[params.social]]
-        url   = ""
-        icon  = "researchgate" # icon name without the 'fa-'
-        icon_pack = "fab"
-
+        text      = "Igloo on GitHub"
 
 [markup]
     [markup.highlight]

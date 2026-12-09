@@ -67,6 +67,53 @@ the HTML:
 Fenced ```` ```mermaid ```` blocks render client side. Mermaid is only fetched
 on pages that contain one.
 
+## Comments
+
+Set `params.giscus.repo` (plus `repo_id`, `category_id`) to enable giscus. If
+you leave `params.giscus.theme` unset the theme compiles
+`assets/igloo-giscus.scss` into its own stylesheet and hands giscus that URL,
+so the comment box picks up your colour scheme. Set `theme` to `light`,
+`dark` or a URL of your own to override it.
+
+Disqus works through Hugo's built-in template: set
+`services.disqus.shortname`.
+
+## Analytics
+
+Both are off unless configured, and neither loads any script when unset.
+
+```toml
+[params]
+  clicky = "123456"              # Clicky site id
+  [params.analytics.plausible]
+    domain = "example.com"
+    # src  = "https://plausible.io/js/script.js"   # self-hosted override
+```
+
+## Footer links
+
+```toml
+[params]
+  showRSSButton = true           # RSS link in the footer
+
+  [[params.social]]
+    url       = "https://github.com/you"
+    icon      = "github"
+    icon_pack = "fab"            # omit to use a UIkit icon instead
+    text      = "GitHub"         # the accessible name
+```
+
+Page-level `social_media` in front matter uses the same shape but takes
+`link` instead of `url`; both spellings are accepted.
+
+## Home page sections
+
+A section appears on the home page when its `_index.md` sets `home: true`.
+`home` is a boolean — the partial that renders it comes from the section's
+`type`, which defaults to the section name, so a `blog` section is rendered
+by `layouts/partials/home/blog.html`. Set `home_title: false` to suppress the
+section wordmark.
+
 ## Colours and dark mode
 
 Every colour in the theme comes from a `--ig-*` custom property defined in

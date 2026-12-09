@@ -36,32 +36,15 @@
 
 {{- $section := site.GetPage "section" .Section -}}
 
+{{ partial "pagination.html" . }}
+
 {{- with $section -}}
     {{- if .Params.citation | default true -}}
         {{ partial "citation.html" $ }}
     {{- end -}}
 
     {{- if .Params.related | default false -}}
-    {{ page.Store.Set "uikit-slider" true }}
-    <div class="section" style="height: auto !important;">
-        <div class="uk-section">
-            <div class="uk-position-relative uk-visible-toggle slider-overlay-nav timeline-horizontal" tabindex="-1"
-                uk-slider="clsActivated: uk-transition-active; center: true">
-                <ul class="uk-slider-items uk-grid">
-                    {{ range site.RegularPages.Related $ | first 5 }}
-                    {{ $params := (partial "funcs/page2timeline.html" .) }}
-                    <li class="uk-width-3-4">
-                        {{ partial "timeline/horiz-li.html" $params }}
-                    </li>
-                    {{ end }}
-                </ul>
-                <a class="uk-position-center-left uk-position-small slide-nav-primary" href
-                    uk-slidenav-previous uk-slider-item="previous" aria-label="{{ i18n "previous" }}"></a>
-                <a class="uk-position-center-right uk-position-small slide-nav-primary" href
-                    uk-slidenav-next uk-slider-item="next" aria-label="{{ i18n "next" }}"></a>
-            </div>
-        </div>
-    </div>
+        {{ partial "carousel.html" $ }}
     {{- end -}}
 
     {{- if .Params.comments | default true -}}

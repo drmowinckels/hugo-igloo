@@ -10,5 +10,10 @@
 {{ end }}
 
 {{ with site.Params.clicky }}
-    <script async data-id="{{ . }}" src="//static.getclicky.com/js"></script>
+    <script async data-id="{{ . }}" src="https://static.getclicky.com/js"></script>
+{{ end }}
+
+{{ with site.Params.analytics.plausible.domain }}
+    <script defer data-domain="{{ . }}"
+        src="{{ site.Params.analytics.plausible.src | default "https://plausible.io/js/script.js" }}"></script>
 {{ end }}

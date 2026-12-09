@@ -1,19 +1,24 @@
-<div class="uk-grid uk-child-width-expand@s uk-margin-top" uk-grid>
-    <div class="uk-width-expand">
-        {{ with .PrevInSection }}
-            <a class="uk-button uk-button-default" href="{{ relURL .Permalink }}">
-                <span class="uk-margin-small-left" uk-icon="chevron-double-left"></span>
-                {{ .Title | markdownify | safeHTML }}
-            </a>
-        {{ end }}
+{{- /* Previous/next within the section. .Permalink is already absolute, so
+       the old `relURL .Permalink` double-handled it. */ -}}
+{{- $prev := .PrevInSection -}}
+{{- $next := .NextInSection -}}
+{{- if or $prev $next }}
+<nav class="post-nav" aria-label="{{ i18n "post_navigation" }}">
+    <div class="post-nav-prev">
+        {{- with $prev }}
+        <a class="post-nav-link" href="{{ .RelPermalink }}" rel="prev">
+            <span class="post-nav-label">{{ i18n "previous_post" }}</span>
+            <span class="post-nav-title">{{ .Title | plainify }}</span>
+        </a>
+        {{- end }}
     </div>
-    
-    <div class="uk-width-auto">
-        {{ with .NextInSection }}
-            <a class="uk-button uk-button-default" href="{{ relURL .Permalink }}">
-                {{ .Title | markdownify | safeHTML }}
-                <span class="uk-margin-small-right" uk-icon="chevron-double-right"></span>
-            </a>
-        {{ end }}
+    <div class="post-nav-next">
+        {{- with $next }}
+        <a class="post-nav-link" href="{{ .RelPermalink }}" rel="next">
+            <span class="post-nav-label">{{ i18n "next_post" }}</span>
+            <span class="post-nav-title">{{ .Title | plainify }}</span>
+        </a>
+        {{- end }}
     </div>
-</div>
+</nav>
+{{- end }}
