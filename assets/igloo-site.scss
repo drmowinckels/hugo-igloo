@@ -454,9 +454,15 @@ hr, .uk-hr { border-top-color: var(--ig-border); }
   display: flex;
   flex-direction: column;
   gap: .9rem;
-  margin: 1.5rem 0 2.5rem;
+  margin: 1.5rem 0 0;
   padding-top: 1rem;
   border-top: 1px solid var(--ig-border);
+}
+
+// The header and the article are separate blocks, so the gap between them
+// has to be stated rather than inherited from the grid.
+.post-body {
+  margin-top: 3.5rem;
 }
 
 .post-meta-facts {

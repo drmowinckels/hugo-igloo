@@ -46,7 +46,18 @@
   </script>
 {{ end }}
 
-{{ if .Params.math }}
+{{- /* KaTeX loads on pages that contain maths. Authors write $...$ and
+       expect it to render, so this is detected from the source rather than
+       requiring a front matter flag; `math: false` opts a page out and
+       `math: true` forces it on. An inline span has to contain a TeX
+       character to count, so prose like "$5 and $10" does not trigger it. */ -}}
+{{- $math := false -}}
+{{- if isset .Params "math" -}}
+  {{- $math = .Params.math -}}
+{{- else -}}
+  {{- $math = findRE `\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]*[\\^_{}][^$\n]*\$` .RawContent 1 -}}
+{{- end }}
+{{ if $math }}
   <link rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
     integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+"
