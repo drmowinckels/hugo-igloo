@@ -12,3 +12,7 @@ next: 'Neste'
 reading_time:
   one: "{{ . }} min lesing"
   other: "{{ . }} min lesing"
+redirect_notice: "Hvis du ikke blir videresendt automatisk, følg denne lenken:"
+redirect_missing: "Denne siden er en videresending, men ingen destinasjon er satt."
+view_on_bluesky: "Se dette innlegget på Bluesky"
+mastodon_post_by: "Mastodon-innlegg av @{{ . }}"

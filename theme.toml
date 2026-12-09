@@ -1,11 +1,14 @@
 name = "Igloo"
 license = "MIT"
-licenselink = "https://github.com/yourname/yourtheme/blob/master/LICENSE"
-description = ""
-homepage = "http://example.com/"
+licenselink = "https://github.com/drmowinckels/hugo-igloo/blob/main/LICENSE.md"
+description = "A geometric personal-site theme with shaped image previews, 14 colour schemes, dark mode and a token-driven palette."
+homepage = "https://github.com/drmowinckels/hugo-igloo"
 tags = ["blog", "personal", "portfolio", "responsive", "customizable"]
-features = []
-min_version = "0.117.0"
+features = ["blog", "dark-mode", "multilingual", "syntax-highlighting", "math", "diagrams", "comments", "taxonomies"]
+# Floor set by the newest APIs the theme uses: hugo.Data, site.Language.Label
+# and the `page` global (page.Store). Also needs .Fragments, .Store and WebP
+# image processing, all of which are older than this.
+min_version = "0.158.0"
 
 [author]
   name = "Athanasia Monika Mowinckel"

@@ -1,24 +1,18 @@
+{{- /* Embeds a Mastodon post. The iframe is same-origin-sandboxed and needs a
+       title to be reachable by a screen reader. */ -}}
+{{- $toot := .Get "toot" -}}
+{{- $user := .Get "user" -}}
+{{- $server := .Get "server" -}}
 
-{{ $toot   := .Get "toot" }}
-{{ $user   := .Get "user" }}
-{{ $server := .Get "server" }}
+{{- range slice (slice "toot" $toot) (slice "user" $user) (slice "server" $server) -}}
+  {{- if not (index . 1) -}}
+    {{- errorf "toot shortcode needs a %q parameter (%s)" (index . 0) $.Position -}}
+  {{- end -}}
+{{- end -}}
 
-{{ if not $toot }}
-    {{ errorf "toot shortcode requires a 'toot' parameter" }}
-{{ end }}
-
-{{ if not $user }}
-    {{ errorf "toot shortcode requires a 'user' parameter" }}
-{{ end }}
-
-{{ if not $server }}
-    {{ errorf "toot shortcode requires a 'server' parameter" }}
-{{ end }}
-{{ $url := printf "https://%s/@%s/%s/embed" $server $user $toot}}
-
-<iframe
-    src="{{ $url }}"
-    width="400"
-    allowfullscreen="allowfullscreen"
-    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
-></iframe>
+<iframe class="toot-embed"
+    src="{{ printf "https://%s/@%s/%s/embed" $server $user $toot }}"
+    title="{{ i18n "mastodon_post_by" $user | default (printf "Mastodon post by @%s" $user) }}"
+    width="400" height="420" loading="lazy"
+    allowfullscreen
+    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe>

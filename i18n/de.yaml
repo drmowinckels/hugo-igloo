@@ -12,3 +12,7 @@ next: 'Weiter'
 reading_time:
   one: "{{ . }} Min. Lesezeit"
   other: "{{ . }} Min. Lesezeit"
+redirect_notice: "Wenn Sie nicht automatisch weitergeleitet werden, folgen Sie diesem Link:"
+redirect_missing: "Diese Seite ist eine Weiterleitung, aber es wurde kein Ziel gesetzt."
+view_on_bluesky: "Diesen Beitrag auf Bluesky ansehen"
+mastodon_post_by: "Mastodon-Beitrag von @{{ . }}"

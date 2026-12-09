@@ -1,8 +1,28 @@
-{{- $link := .Get "link"  -}}
-{{- $query := querify "url" $link -}}
-{{- $request := printf "https://embed.bsky.app/oembed?%s" $query -}}
+{{- /* Embeds a Bluesky post. The oEmbed call happens at build time, so every
+       failure path has to degrade to a plain link rather than break the
+       build. */ -}}
+{{- $link := .Get "link" -}}
+{{- if not $link -}}
+  {{- errorf "skeet shortcode needs a `link` parameter (%s)" .Position -}}
+{{- end -}}
 
-{{- $jsonOembed := resources.GetRemote $request -}}
-{{- $jsonOembed = $jsonOembed | transform.Unmarshal -}}
-{{- $jsonOHTML := $jsonOembed.html -}}
-{{- $jsonOHTML | safeHTML -}}
+{{- $endpoint := printf "https://embed.bsky.app/oembed?%s" (querify "url" $link) -}}
+{{- $fallback := printf `<p><a href=%q rel="noopener">%s</a></p>` $link (i18n "view_on_bluesky" | default "View this post on Bluesky") -}}
+
+{{- with resources.GetRemote $endpoint -}}
+  {{- with .Err -}}
+    {{- warnf "skeet: %s" . -}}
+    {{- $fallback | safeHTML -}}
+  {{- else -}}
+    {{- $data := .Content | transform.Unmarshal -}}
+    {{- with $data.html -}}
+      {{- . | safeHTML -}}
+    {{- else -}}
+      {{- warnf "skeet: no html in the oEmbed response for %s" $link -}}
+      {{- $fallback | safeHTML -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- warnf "skeet: no response from %s" $endpoint -}}
+  {{- $fallback | safeHTML -}}
+{{- end -}}

@@ -12,3 +12,7 @@ next: 'Próximo'
 reading_time:
   one: "{{ . }} min de leitura"
   other: "{{ . }} min de leitura"
+redirect_notice: "Se não for redirecionado automaticamente, siga esta ligação:"
+redirect_missing: "Esta página é um redirecionamento, mas nenhum destino foi definido."
+view_on_bluesky: "Ver esta publicação no Bluesky"
+mastodon_post_by: "Publicação do Mastodon de @{{ . }}"

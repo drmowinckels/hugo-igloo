@@ -15,9 +15,11 @@
   {{ $description = or .Description site.Params.subtitle (printf "A personal blog") }}
   <meta name="author" content="{{ $site_author }}" />
 {{ end }}
-<meta name="description" content="{{ $description | plainify | truncate 160 }}" />
+<meta name="description" content="{{ $description | plainify | replaceRE `\s+` " " | chomp | truncate 160 }}" />
 
-<link rel="canonical" href="{{ .Permalink }}">
+{{- /* A redirect page points its canonical at the destination, not itself.
+       Emitted here so there is only ever one canonical on a page. */ -}}
+<link rel="canonical" href="{{ with .Params.redirect }}{{ . | absURL }}{{ else }}{{ .Permalink }}{{ end }}">
 
 {{ range .AllTranslations }}
   <link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">

@@ -12,3 +12,7 @@ next: 'Next'
 reading_time:
   one: "{{ . }} min read"
   other: "{{ . }} min read"
+redirect_notice: "If you are not redirected automatically, follow this link:"
+redirect_missing: "This page is a redirect, but no destination was set."
+view_on_bluesky: "View this post on Bluesky"
+mastodon_post_by: "Mastodon post by @{{ . }}"
