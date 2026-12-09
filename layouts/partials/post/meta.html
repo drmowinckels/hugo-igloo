@@ -1,0 +1,27 @@
+{{- /* Date, reading time, author and tags. Facts on one line, tags on the
+       next, so the row never has to compete for horizontal space. */ -}}
+<div class="post-meta">
+    <ul class="post-meta-facts">
+        {{ with .Date }}
+        <li>
+            <time datetime="{{ .Format "2006-01-02" }}">
+                {{ .Format (site.Params.dateFormat | default "Jan 02, 2006") }}
+            </time>
+        </li>
+        {{ end }}
+        {{ with .Params.author }}<li>{{ . }}</li>{{ end }}
+        {{ with .ReadingTime }}<li>{{ i18n "reading_time" . }}</li>{{ end }}
+    </ul>
+
+    {{ with .GetTerms "tags" }}
+    <ul class="tag-list">
+        {{ range . }}
+        <li>
+            <a href="{{ .RelPermalink }}" class="uk-label uk-label-secondary tags">
+                {{ .LinkTitle }}
+            </a>
+        </li>
+        {{ end }}
+    </ul>
+    {{ end }}
+</div>

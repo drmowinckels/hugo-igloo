@@ -9,3 +9,6 @@ back_home: 'Back to the front page'
 main_menu: 'Main menu'
 previous: 'Previous'
 next: 'Next'
+reading_time:
+  one: "{{ . }} min read"
+  other: "{{ . }} min read"

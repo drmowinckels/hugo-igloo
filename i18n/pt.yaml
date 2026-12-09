@@ -9,3 +9,6 @@ back_home: 'Voltar ao início'
 main_menu: 'Menu principal'
 previous: 'Anterior'
 next: 'Próximo'
+reading_time:
+  one: "{{ . }} min de leitura"
+  other: "{{ . }} min de leitura"

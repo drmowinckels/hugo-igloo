@@ -17,19 +17,7 @@
             {{ with .Params.subtitle | default .Params.summary }}
                 <p class="uk-text-lead article-subtitle">{{ . | markdownify }}</p>
             {{ end }}
-            {{ with .GetTerms "tags" }}
-            <div class="uk-border-top uk-article-meta uk-flex uk-flex-between uk-flex-wrap">
-                <ul class="uk-flex uk-flex-wrap uk-flex-right tag-list">
-                    {{ range . }}
-                    <li>
-                        <a href="{{ .RelPermalink }}" class="uk-label uk-label-secondary tags">
-                            {{ .LinkTitle }}
-                        </a>
-                    </li>
-                    {{ end }}
-                </ul>
-            </div>
-            {{ end }}
+            {{ partial "post/meta.html" . }}
         </div>
     </header>
 
