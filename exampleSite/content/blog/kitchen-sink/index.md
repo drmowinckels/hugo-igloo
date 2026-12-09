@@ -4,7 +4,6 @@ date: 2024-03-14
 author: "Hugo Igloo"
 subtitle: Every markdown feature the theme renders, on one page
 toc: true
-math: true
 tags:
     - igloo
     - hugo

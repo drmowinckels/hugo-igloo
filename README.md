@@ -44,10 +44,12 @@ and paste the rules into the corresponding blocks of `igloo-chroma.scss`.
 
 ### Maths
 
-KaTeX loads on any page whose source contains maths, so no front matter flag
-is needed; `math: false` opts a page out and `math: true` forces it on. An
-inline `$...$` span has to contain a TeX character to count, so prose like
-"$5 and $10" does not trigger it.
+KaTeX loads on any page whose source contains maths. There is no front
+matter flag: the detection and the renderer are driven by the same four
+delimiter pairs, so a flag could only ever force in a library with nothing to
+do, or exclude a page that genuinely has maths on it. An inline `$...$` span
+has to contain a TeX character to count, so prose like "$5 and $10" does not
+trigger it.
 
 Goldmark's passthrough extension must be enabled so the delimiters survive to
 the HTML:

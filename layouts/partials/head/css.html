@@ -17,7 +17,14 @@
 {{- $parts = $parts | append (resources.Get "igloo-site.scss") }}
 {{- $parts = $parts | append (resources.Get "igloo-chroma.scss") }}
 
+{{- /* No integrity/crossorigin here. The filename is already the content
+       hash, and for a same-origin asset anyone who could tamper with the CSS
+       could tamper with the attribute too, so SRI buys nothing. It does cost
+       something: libsass emits a BOM whenever the output contains a
+       non-ASCII character, `hugo server` serves the file without it, and the
+       3-byte difference makes the browser block the stylesheet and render
+       the whole site unstyled. SRI is kept on the CDN resources in
+       footer.html, where it actually guards something. */ -}}
 {{- with $parts | resources.Concat "igloo-bundle.scss" | toCSS (dict "outputStyle" "compressed") | fingerprint }}
-<link rel="stylesheet" href="{{ .RelPermalink }}"
-    integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+<link rel="stylesheet" href="{{ .RelPermalink }}">
 {{- end }}

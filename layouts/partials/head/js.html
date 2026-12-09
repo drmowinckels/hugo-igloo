@@ -3,10 +3,10 @@
        and parallax are heavier and page-specific, so footer.html loads them
        only where a template asked for them via page.Store. */ -}}
 {{ with resources.Get "uikit/dist/js/uikit-core.min.js" | fingerprint }}
-    <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+    <script src="{{ .RelPermalink }}" defer></script>
 {{ end }}
 {{ with resources.Get "uikit/dist/js/uikit-icons.min.js" | fingerprint }}
-    <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+    <script src="{{ .RelPermalink }}" defer></script>
 {{ end }}
 
 {{ with site.Params.clicky }}
