@@ -639,10 +639,16 @@ blockquote {
 // -------------------------------------------------------------------------
 
 .banner {
-  // Sized by its content so the wordmark can never be clipped.
+  // The wordmark is deliberately taller than the banner that holds it: its
+  // lower third runs past the bottom edge and is cropped by it. That is the
+  // signature of this theme, so the height is driven by the wordmark size
+  // rather than by the wordmark's own content box.
+  --ig-wordmark-size: #{"clamp(3rem, 12vw, 7rem)"};
+  --ig-wordmark-crop: 0.40em;
+
   position: relative;
   overflow: hidden;
-  padding: 1.5rem 0;
+  padding: 0.6rem 0 0;
   background: linear-gradient(
     135deg,
     #{darken($primary, 5%)} 0%,
@@ -661,25 +667,35 @@ blockquote {
 
 .banner-wordmark {
   font-family: var(--ig-font-heading);
-  font-size: clamp(2.5rem, 11vw, 7rem);
+  font-size: var(--ig-wordmark-size);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   color: var(--ig-wordmark);
-  margin: 0;
+  // The negative margin is what pulls the banner's lower edge up through the
+  // letterforms. Roughly three quarters of the cap height stays visible, so
+  // the word still reads.
+  margin: 0 0 calc(var(--ig-wordmark-crop) * -1);
   overflow-wrap: anywhere;
-}
 
-a .banner-wordmark {
-  transition: color 0.3s ease;
+  a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.3s ease;
 
-  &:hover { color: var(--ig-heading); }
+    &:hover, &:focus-visible {
+      color: var(--ig-banner-text);
+      text-decoration: none;
+    }
+  }
 }
 
 .banner.home {
-  // Short enough that the navbar below it stays on screen on a laptop.
+  // Short enough that the navbar below it stays on screen on a laptop. The
+  // hero title is not cropped; only section wordmarks are.
   min-height: 68svh;
-  padding-block: 2rem;
+  padding: 2rem 0;
 
   h1 {
     font-family: var(--ig-font-heading);
@@ -730,9 +746,12 @@ a .banner-wordmark {
   display: block;
   font-family: var(--ig-font-heading);
   font-weight: 800;
-  font-size: clamp(2.5rem, 10vw, 6rem);
+  font-size: #{"clamp(2.5rem, 10vw, 6rem)"};
+  line-height: 1;
+  letter-spacing: -0.01em;
   color: var(--ig-wordmark);
-  margin-bottom: -0.18em;
+  // Same crop as the section banners, against the foot of the page.
+  margin-bottom: -0.34em;
   overflow-wrap: anywhere;
 }
 
