@@ -36,7 +36,7 @@
     {{ end }}
     <div class="uk-flex uk-flex-between uk-flex-middle ">
       {{ if .url }}
-        <a class="btn-more" href="{{ .url }}">
+        <a class="btn-more timeline-link" href="{{ .url }}">
           {{ .button | default "More" }}
         </a>
       {{ end }}
@@ -45,7 +45,7 @@
         <span class="uk-text-right">
           {{ range . }}
             {{ $tag := . | urlize }}
-            <a href="{{ $.Site.BaseURL }}tags/{{ $tag }}/" class="uk-label timeline-tags">
+            <a href="{{ (printf "tags/%s/" $tag) | relLangURL }}" class="uk-label timeline-tags">
               {{ . }}
             </a>
           {{ end }}

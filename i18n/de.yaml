@@ -1,2 +1,11 @@
 404_title:  'Ups!'
 404_description: "Entweder du hast einen Fehler gefunden oder du erfindest nur Dinge. Diese Seite existiert nicht!"
+skip_to_content: 'Zum Inhalt springen'
+language: 'Sprache'
+table_of_contents: 'Inhaltsverzeichnis'
+cite_this: 'Diese Seite zitieren'
+close: 'Schließen'
+back_home: 'Zurück zur Startseite'
+main_menu: 'Hauptmenü'
+previous: 'Zurück'
+next: 'Weiter'

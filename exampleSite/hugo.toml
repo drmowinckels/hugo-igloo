@@ -1,8 +1,23 @@
 # Theme config.
 baseURL = "."
-languageCode = "en-us"
 title = "Igloo"
 theme = "hugo-igloo"
+
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = false
+
+[languages]
+  [languages.en]
+    locale = "en-us"
+    label = "English"
+    weight = 1
+  [languages.no]
+    locale = "nb-no"
+    label = "Norsk"
+    weight = 2
+    title = "Iglo"
+    [languages.no.params]
+      subtitle = "en istapp-opplevelse"
 
 enforce_ssl             = true
 builddrafts             = false  # Include pages with draft status of true
@@ -54,10 +69,6 @@ canonifyurls            = true   # Turns relative urls into absolutet]
     [params.aesthetics]
         favicon = "favicon.png"      # Path to favicon file from the assets/ directory
         logo    = "theme.png"
-
-        # All possible themes can
-        # be found at: https://highlightjs.org/examples
-        highightStyle  = "foundation"
 
         # icicle, mint, barbie,
         # dune, vlad, poppy,
@@ -130,8 +141,19 @@ canonifyurls            = true   # Turns relative urls into absolutet]
 
 
 [markup]
+    [markup.highlight]
+        # Any Chroma style: https://xyproto.github.io/splash/docs/
+        style = "github"
+        noClasses = false
+        lineNos = false
+        tabWidth = 2
     [markup.goldmark]
         [markup.goldmark.renderer]
         unsafe = true
         [markup.goldmark.parser]
         wrapStandAloneImageWithinParagraph = false
+        [markup.goldmark.extensions.passthrough]
+        enable = true
+            [markup.goldmark.extensions.passthrough.delimiters]
+            block = [['\\[', '\\]'], ['$$', '$$']]
+            inline = [['\\(', '\\)'], ['$', '$']]

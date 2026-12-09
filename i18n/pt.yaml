@@ -1,2 +1,11 @@
 404_title:  'Ops!'
 404_description: "Ou você encontrou um bug ou está apenas inventando. Esta página não existe!"
+skip_to_content: 'Ir para o conteúdo'
+language: 'Idioma'
+table_of_contents: 'Índice'
+cite_this: 'Citar esta página'
+close: 'Fechar'
+back_home: 'Voltar ao início'
+main_menu: 'Menu principal'
+previous: 'Anterior'
+next: 'Próximo'

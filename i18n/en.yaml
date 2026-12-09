@@ -1,2 +1,11 @@
 404_title:  'Oops!'
 404_description: "This page doesn't exist!"
+skip_to_content: 'Skip to content'
+language: 'Language'
+table_of_contents: 'Table of contents'
+cite_this: 'Cite this page'
+close: 'Close'
+back_home: 'Back to the front page'
+main_menu: 'Main menu'
+previous: 'Previous'
+next: 'Next'

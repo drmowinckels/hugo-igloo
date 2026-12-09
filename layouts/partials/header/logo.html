@@ -1,0 +1,9 @@
+{{- with site.Params.aesthetics.logo -}}
+  {{- with resources.Get . -}}
+    <a class="uk-navbar-item uk-logo" href="{{ site.Home.RelPermalink }}"
+       aria-label="{{ site.Title }}">
+        <img src="{{ .RelPermalink }}" width="40"
+             height="{{ math.Round (mul 40 (div (float .Height) .Width)) }}" alt="">
+    </a>
+  {{- end -}}
+{{- end -}}

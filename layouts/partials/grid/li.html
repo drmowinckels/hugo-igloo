@@ -7,7 +7,7 @@
     {{ $page := . }}
     {{ $image := (partial "funcs/get_image.html" .) }}
     {{ with $image }}
-    {{ $filled := $image.Fill "250x289 Center" }}
+    {{ $filled := $image.Fill "250x289 Center webp q85" }}
     <li class="list-item {{ $page.Site.Params.aesthetics.thumbShape }}"
             data-tags="{{ range $page.Params.tags }}{{ . | urlize}} {{ end }}"
             style="background-image: url({{ $filled.Permalink }});"

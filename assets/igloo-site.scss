@@ -1,481 +1,1039 @@
+// =========================================================================
+// Igloo theme styles
+//
+// Order matters:
+//   1. Fonts and UIkit variable overrides   (compile-time SCSS values)
+//   2. UIkit hook mixins
+//   3. Trimmed UIkit import
+//   4. Design tokens as custom properties   (light + dark)
+//   5. Theme components, written against the tokens
+//
+// Colour rule: every theme rule below uses a --ig-* token, never a raw SCSS
+// colour. That is what makes dark mode a palette swap instead of a pile of
+// per-component overrides.
+// =========================================================================
 
-$global-background: lighten($primary, 74%);
+// -------------------------------------------------------------------------
+// 1. Fonts and UIkit variables
+// -------------------------------------------------------------------------
+
+$heading-font: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+$body-font: 'Newsreader', Georgia, 'Times New Roman', serif;
+$base-heading-font-family: $heading-font;
+$base-body-font-family: $body-font;
+$global-font-family: $body-font;
+
+// Light palette, derived from the configured $primary. mix() against black or
+// white is used rather than darken()/lighten() so that pale primaries (ash,
+// pumpkin) and dark ones (poppy, vlad) both land somewhere sensible.
+$ig-light-bg:        mix(#fff, $primary, 94%);
+$ig-light-surface:   #fff;
+$ig-light-surface-2: mix(#fff, $primary, 88%);
+$ig-light-text:      mix(#000, $primary, 82%);
+$ig-light-heading:   mix(#000, $primary, 88%);
+$ig-light-muted:     mix(#000, $primary, 72%);
+$ig-light-border:    mix(#fff, $primary, 72%);
+$ig-light-link:      mix(#000, $primary, 28%);
+$ig-light-link-hover: mix(#000, $primary, 48%);
+
+// Dark palette. Backgrounds keep a trace of the hue so the theme still reads
+// as itself; text is lifted well clear of the background for contrast.
+$ig-dark-bg:         mix(#000, $primary, 88%);
+$ig-dark-surface:    mix(#000, $primary, 80%);
+$ig-dark-surface-2:  mix(#000, $primary, 72%);
+$ig-dark-text:       mix(#fff, $primary, 86%);
+$ig-dark-heading:    mix(#fff, $primary, 94%);
+$ig-dark-muted:      mix(#fff, $primary, 72%);
+$ig-dark-border:     mix(#fff, $primary, 32%);
+$ig-dark-link:       mix(#fff, $primary, 55%);
+$ig-dark-link-hover: mix(#fff, $primary, 75%);
+$ig-dark-primary:    mix(#fff, $primary, 30%);
+
+$global-background: $ig-light-bg;
 $global-primary-background: $primary;
 $global-secondary-background: $emphasis;
-$global-muted-background: lighten($muted, 10%);
+$global-muted-background: $ig-light-surface-2;
 
-$global-color: darken($primary, 10%);
-$global-link-color: $inverse;
-$global-link-hover-color: darken($global-link-color, 10%);
+$global-color: $ig-light-text;
+$global-emphasis-color: $ig-light-heading;
+$global-muted-color: $ig-light-muted;
+$global-link-color: $ig-light-link;
+$global-link-hover-color: $ig-light-link-hover;
+$global-border: $ig-light-border;
 
-$navbar-nav-item-color: darken($global-color, 10%);
+$navbar-nav-item-color: $ig-light-text;
 $navbar-nav-item-font-size: 1.1rem;
+$navbar-background: $ig-light-surface;
 
+// -------------------------------------------------------------------------
+// Contrast helpers
+//
+// A theme colour comes from site config and can be anything from #B2BEB5 to
+// #993232, so whether text on it should be white or near-black cannot be
+// hard-coded. These pick the better of the two, and darken a fill that cannot
+// carry readable text either way. libsass has no pow(), so the sRGB gamma is
+// approximated with a square; it is accurate enough to choose between two
+// candidates.
+// -------------------------------------------------------------------------
 
-// 2. Import default variables and available mixins.
+@function ig-chan($v) {
+  $s: $v / 255;
+  @return $s * $s;
+}
+
+@function ig-lum($c) {
+  @return 0.2126 * ig-chan(red($c)) + 0.7152 * ig-chan(green($c)) + 0.0722 * ig-chan(blue($c));
+}
+
+@function ig-contrast($a, $b) {
+  $la: ig-lum($a) + 0.05;
+  $lb: ig-lum($b) + 0.05;
+  @return if($la > $lb, $la / $lb, $lb / $la);
+}
+
+// The better of white or a near-black tint of the fill itself.
+@function ig-on($c) {
+  $dark: mix(#000, $c, 88%);
+  @return if(ig-contrast($c, #fff) >= ig-contrast($c, $dark), #fff, $dark);
+}
+
+// A fill that cannot carry readable text is darkened until it can. The target
+// is 5.5:1 rather than 4.5:1 to leave headroom for the gamma approximation
+// above. Mid-tone presets (moss, pumpkin, ash) are the ones that need this.
+@function ig-fill($c) {
+  $out: $c;
+  @for $i from 1 through 8 {
+    @if ig-contrast($out, ig-on($out)) < 5.5 {
+      $out: darken($out, 6%);
+    }
+  }
+  @return $out;
+}
+
+// -------------------------------------------------------------------------
+// 2. UIkit variables and mixins, then hooks
+// -------------------------------------------------------------------------
+
 @import "uikit/src/scss/variables.scss";
 @import "uikit/src/scss/mixins.scss";
 
-// 3. Your custom mixin overwrites.
-
 @mixin hook-navbar-misc() {
   .uk-navbar-container {
-    border-bottom: 1px solid $primary;
+    border-bottom: 1px solid var(--ig-border);
     letter-spacing: .1rem;
   }
 
-  .uk-navbar-nav {
-    a {
-     font-weight: 300;
-     font-size: .9rem;
+  .uk-navbar-nav a {
+    font-family: var(--ig-font-heading);
+    font-weight: 400;
+    font-size: .9rem;
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: var(--ig-primary);
+      transition: width 0.3s ease, left 0.3s ease;
     }
- }
-}
 
-@mixin hook-article-meta() {
-  margin-bottom: 60px;
-  font-size: 1rem;
-  font-weight: 400;
-  letter-spacing: .1rem;
-}
-
-@mixin hook-card-secondary(){
-  color: lighten($primary, 90%);
-}
-
-@mixin hook-button(){
-  font-family: $base-heading-font-family;
-  font-size: 1.2rem;
-}
-
-@mixin hook-navbar-dropdown-nav(){
-  a{
-    color: darken($primary, 15%) !important;
+    &:hover::after,
+    &:focus-visible::after {
+      width: 80%;
+      left: 10%;
+    }
   }
 }
 
-@mixin hook-slidenav(){
-  color: $primary !important;
+@mixin hook-article-meta() {
+  margin-bottom: 2rem;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: .1rem;
+  gap: 1rem;
+  padding-top: .75rem;
 }
 
-// 4. Import UIkit.
-@import "uikit/src/scss/uikit.scss";
+@mixin hook-button() {
+  font-family: var(--ig-font-heading);
+  font-size: 1.1rem;
+}
 
+@mixin hook-slidenav() {
+  color: var(--ig-primary);
+}
 
-// 5. Other theme specific styles
+// -------------------------------------------------------------------------
+// 3. UIkit, trimmed to the components the theme actually uses
+//
+// Adding a UIkit component to a template means adding its partial here too.
+// The full set lives in uikit/src/scss/components/_import.scss.
+// -------------------------------------------------------------------------
 
-$size: 250px;  // size
-$margin: 4px;  // margin
-$full: calc(1.732 * #{$size} + 4 * #{$margin} - 1px);
+@import "uikit/src/scss/components/mixin.scss";
+@import "uikit/src/scss/components/base.scss";
+@import "uikit/src/scss/components/link.scss";
+@import "uikit/src/scss/components/heading.scss";
+@import "uikit/src/scss/components/list.scss";
+@import "uikit/src/scss/components/description-list.scss";
+@import "uikit/src/scss/components/table.scss";
+@import "uikit/src/scss/components/icon.scss";
+@import "uikit/src/scss/components/button.scss";
+
+@import "uikit/src/scss/components/section.scss";
+@import "uikit/src/scss/components/container.scss";
+@import "uikit/src/scss/components/card.scss";
+
+@import "uikit/src/scss/components/close.scss";
+@import "uikit/src/scss/components/badge.scss";
+@import "uikit/src/scss/components/label.scss";
+@import "uikit/src/scss/components/overlay.scss";
+@import "uikit/src/scss/components/article.scss";
+
+@import "uikit/src/scss/components/drop.scss";
+@import "uikit/src/scss/components/slider.scss";
+@import "uikit/src/scss/components/sticky.scss";
+@import "uikit/src/scss/components/offcanvas.scss";
+
+@import "uikit/src/scss/components/grid.scss";
+@import "uikit/src/scss/components/nav.scss";
+@import "uikit/src/scss/components/navbar.scss";
+@import "uikit/src/scss/components/subnav.scss";
+@import "uikit/src/scss/components/slidenav.scss";
+@import "uikit/src/scss/components/dotnav.scss";
+@import "uikit/src/scss/components/dropdown.scss";
+
+@import "uikit/src/scss/components/animation.scss";
+@import "uikit/src/scss/components/width.scss";
+@import "uikit/src/scss/components/height.scss";
+@import "uikit/src/scss/components/text.scss";
+@import "uikit/src/scss/components/cover.scss";
+@import "uikit/src/scss/components/align.scss";
+@import "uikit/src/scss/components/svg.scss";
+@import "uikit/src/scss/components/utility.scss";
+@import "uikit/src/scss/components/flex.scss";
+@import "uikit/src/scss/components/margin.scss";
+@import "uikit/src/scss/components/padding.scss";
+@import "uikit/src/scss/components/position.scss";
+@import "uikit/src/scss/components/transition.scss";
+@import "uikit/src/scss/components/visibility.scss";
+@import "uikit/src/scss/components/print.scss";
+
+// -------------------------------------------------------------------------
+// 4. Design tokens
+// -------------------------------------------------------------------------
+
+:root {
+  --ig-primary: #{$primary};
+  --ig-secondary: #{$secondary};
+  --ig-emphasis: #{$emphasis};
+  --ig-inverse: #{$inverse};
+
+  --ig-bg: #{$ig-light-bg};
+  --ig-surface: #{$ig-light-surface};
+  --ig-surface-2: #{$ig-light-surface-2};
+  --ig-text: #{$ig-light-text};
+  --ig-heading: #{$ig-light-heading};
+  --ig-muted: #{$ig-light-muted};
+  --ig-border: #{$ig-light-border};
+  --ig-link: #{$ig-light-link};
+  --ig-link-hover: #{$ig-light-link-hover};
+
+  // Fills that carry text, with their paired text colour. Both are derived,
+  // so no preset can produce an unreadable label or card.
+  --ig-fill-primary: #{ig-fill($primary)};
+  --ig-on-primary: #{ig-on(ig-fill($primary))};
+  --ig-fill-emphasis: #{ig-fill($emphasis)};
+  --ig-on-emphasis: #{ig-on(ig-fill($emphasis))};
+  --ig-code: #{mix(#000, $secondary, 55%)};
+  // The oversized decorative wordmark in the banner and footer.
+  --ig-wordmark: #{mix(#fff, $primary, 62%)};
+  --ig-banner-text: #{mix(#fff, $primary, 95%)};
+
+  --ig-font-heading: #{$heading-font};
+  --ig-font-body: #{$body-font};
+
+  color-scheme: light;
+}
+
+@mixin ig-dark-tokens {
+  --ig-primary: #{$ig-dark-primary};
+  --ig-bg: #{$ig-dark-bg};
+  --ig-surface: #{$ig-dark-surface};
+  --ig-surface-2: #{$ig-dark-surface-2};
+  --ig-text: #{$ig-dark-text};
+  --ig-heading: #{$ig-dark-heading};
+  --ig-muted: #{$ig-dark-muted};
+  --ig-border: #{$ig-dark-border};
+  --ig-link: #{$ig-dark-link};
+  --ig-link-hover: #{$ig-dark-link-hover};
+  --ig-fill-primary: #{ig-fill($primary)};
+  --ig-on-primary: #{ig-on(ig-fill($primary))};
+  --ig-fill-emphasis: #{ig-fill($emphasis)};
+  --ig-on-emphasis: #{ig-on(ig-fill($emphasis))};
+  --ig-code: #{mix(#fff, $secondary, 65%)};
+  --ig-wordmark: #{mix(#fff, $primary, 52%)};
+  --ig-banner-text: #{mix(#fff, $primary, 95%)};
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include ig-dark-tokens; }
+}
+
+:root[data-theme="dark"] { @include ig-dark-tokens; }
+
+// -------------------------------------------------------------------------
+// 5. Base
+// -------------------------------------------------------------------------
 
 html {
   scroll-behavior: smooth;
+  // Full-bleed sections break out with negative margins; clip (not hidden)
+  // keeps that working without creating a horizontal scrollbar, and unlike
+  // hidden it does not break position: sticky on the navbar.
+  overflow-x: clip;
 }
+
+body {
+  font-family: var(--ig-font-body);
+  background-color: var(--ig-bg);
+  color: var(--ig-text);
+}
+
+h1, h2, h3, h4, h5, h6,
+.uk-h1, .uk-h2, .uk-h3, .uk-h4, .uk-h5, .uk-h6,
+.uk-article-title, .uk-card-title, .uk-logo {
+  font-family: var(--ig-font-heading);
+  color: var(--ig-heading);
+}
+
+a {
+  color: var(--ig-link);
+
+  &:hover, &:focus-visible {
+    color: var(--ig-link-hover);
+  }
+}
+
+// A visible focus ring everywhere, not just where UIkit happens to draw one.
+:focus-visible {
+  outline: 3px solid var(--ig-link);
+  outline-offset: 2px;
+}
+
+hr, .uk-hr { border-top-color: var(--ig-border); }
+
+// -------------------------------------------------------------------------
+// 6. Motion
+// -------------------------------------------------------------------------
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.uk-article { animation: fadeInUp 0.5s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// -------------------------------------------------------------------------
+// 7. Article content
+// -------------------------------------------------------------------------
+
+.uk-markdown {
+  // A readable measure. Full-bleed children (tables, figures, code) opt out.
+  max-width: 72ch;
+  // A bare long URL must wrap rather than push the whole page sideways.
+  overflow-wrap: break-word;
+
+  a { overflow-wrap: anywhere; }
+
+  // Colour alone is not enough to mark a link inside a text block, so every
+  // prose link is underlined. Chips and buttons opt out.
+  a:not(.uk-button):not(.uk-label):not(.uk-icon-button):not(.card-post-link) {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  > .uk-table-responsive,
+  > table,
+  > figure,
+  > .highlight,
+  > pre,
+  > .mermaid {
+    max-width: none;
+  }
+
+  img { max-width: 100%; height: auto; }
+
+  figure img {
+    max-height: 70vh;
+    width: auto;
+  }
+
+  // Images inside a text block sit on the line rather than filling it.
+  p > img, li > img {
+    max-height: 1.6em;
+    width: auto;
+    vertical-align: text-bottom;
+  }
+
+  figure {
+    margin-inline: 0;
+
+    figcaption {
+      color: var(--ig-muted);
+      margin-top: .5rem;
+    }
+  }
+
+  // Code blocks scroll inside their own box rather than widening the page.
+  pre, .highlight pre {
+    overflow-x: auto;
+    padding: 1rem;
+    border-radius: 4px;
+    border: 1px solid var(--ig-border);
+    font-size: .9rem;
+  }
+
+  :not(pre) > code {
+    color: var(--ig-code);
+    background-color: var(--ig-surface-2);
+    padding: .1em .35em;
+    border-radius: 3px;
+    font-size: .9em;
+  }
+
+  .footnotes {
+    border-top: 1px solid var(--ig-border);
+    margin-top: 3rem;
+    padding-top: 1rem;
+    font-size: .9rem;
+    color: var(--ig-muted);
+  }
+}
+
+.uk-article-title { line-height: 1.1; }
+
+.article-subtitle {
+  color: var(--ig-muted);
+  font-style: italic;
+}
+
+.article-image {
+  width: 100%;
+  height: auto;
+}
+
+.uk-article-meta {
+  color: var(--ig-muted);
+}
+
+.tag-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: .5rem;
+}
+
+blockquote {
+  margin-top: 2rem;
+  color: var(--ig-muted);
+  border-left: 4px solid var(--ig-primary);
+  padding: 0 1.25rem;
+  font-style: italic;
+}
+
+.uk-label {
+  font-family: var(--ig-font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.03rem;
+  background-color: var(--ig-fill-primary);
+  color: var(--ig-on-primary);
+}
+
+.uk-label-secondary {
+  background-color: var(--ig-fill-emphasis);
+  color: var(--ig-on-emphasis);
+}
+
+.tags {
+  transition: background-color 0.2s ease;
+
+  &:hover, &:focus-visible {
+    text-decoration: none;
+    background-color: var(--ig-link-hover);
+    color: var(--ig-bg);
+  }
+
+  .counter {
+    top: -8px;
+    font-size: 1rem;
+    position: absolute;
+  }
+}
+
+// -------------------------------------------------------------------------
+// 8. Tables
+// -------------------------------------------------------------------------
+
+.uk-table {
+  th { color: var(--ig-heading); }
+  td, th { border-color: var(--ig-border); }
+  tbody tr:hover { background-color: var(--ig-surface-2); }
+}
+
+// -------------------------------------------------------------------------
+// 9. Surfaces
+// -------------------------------------------------------------------------
+
+.uk-card-default {
+  background-color: var(--ig-surface);
+  color: var(--ig-text);
+}
+
+.uk-card-primary {
+  background-color: var(--ig-fill-primary);
+  color: var(--ig-on-primary);
+
+  .uk-card-title, h1, h2, h3, h4, h5, h6, p, li { color: var(--ig-on-primary); }
+  a { color: var(--ig-on-primary); text-decoration: underline; }
+}
+
+.uk-card-secondary {
+  background-color: var(--ig-fill-emphasis);
+  color: var(--ig-on-emphasis);
+
+  .uk-card-title, h1, h2, h3, h4, h5, h6, p, li { color: var(--ig-on-emphasis); }
+  a { color: var(--ig-on-emphasis); text-decoration: underline; }
+}
+
+.uk-offcanvas-bar {
+  background-color: var(--ig-surface);
+  color: var(--ig-text);
+
+  h1, h2, h3 { color: var(--ig-heading); }
+  a { color: var(--ig-link); }
+}
+
+.uk-dropdown, .uk-navbar-dropdown {
+  background-color: var(--ig-surface);
+  color: var(--ig-text);
+
+  a { color: var(--ig-link); }
+}
+
+.uk-navbar-container:not(.uk-navbar-transparent) {
+  background-color: var(--ig-surface);
+}
+
+// UIkit bakes these colours in at compile time from its own variables, so they
+// would stay light in dark mode. Re-point them at the tokens once, here,
+// rather than overriding each one again inside a dark-mode block.
+.uk-navbar-nav > li > a,
+.uk-navbar-item,
+.uk-navbar-toggle {
+  color: var(--ig-text);
+
+  &:hover, &:focus-visible { color: var(--ig-link); }
+}
+
+.uk-card-default .uk-card-title { color: var(--ig-heading); }
+
+.uk-text-muted { color: var(--ig-muted) !important; }
+.uk-text-lead { color: var(--ig-muted); }
+.uk-text-emphasis { color: var(--ig-heading) !important; }
+
+.uk-nav li > a,
+.uk-dropdown-nav li > a,
+.uk-navbar-dropdown-nav li > a,
+.uk-subnav > * > :first-child {
+  color: var(--ig-link);
+
+  &:hover, &:focus-visible { color: var(--ig-link-hover); }
+}
+
+.uk-nav li.uk-active > a,
+.uk-subnav > .uk-active > a { color: var(--ig-heading); }
+
+.uk-close { color: var(--ig-muted); &:hover { color: var(--ig-heading); } }
+
+.uk-badge {
+  background-color: var(--ig-fill-primary);
+  color: var(--ig-on-primary);
+}
+
+// uk-heading-line draws its rules with a baked-in border colour.
+.uk-heading-line > ::before,
+.uk-heading-line > ::after { border-bottom-color: var(--ig-border); }
+
+.uk-heading-bullet::before { border-left-color: var(--ig-primary); }
+
+.uk-button-default {
+  background-color: var(--ig-surface);
+  color: var(--ig-text);
+  border-color: var(--ig-border);
+
+  &:hover, &:focus-visible {
+    background-color: var(--ig-surface-2);
+    color: var(--ig-heading);
+  }
+}
+
+.uk-button-primary {
+  background-color: var(--ig-fill-primary);
+  color: var(--ig-on-primary);
+}
+
+.uk-button-secondary {
+  background-color: var(--ig-fill-emphasis);
+  color: var(--ig-on-emphasis);
+}
+
+.uk-input, .uk-select, .uk-textarea {
+  background-color: var(--ig-surface);
+  color: var(--ig-text);
+  border-color: var(--ig-border);
+}
+
+// -------------------------------------------------------------------------
+// 10. Full-bleed sections
+//
+// 100vw includes the scrollbar, so a 100vw block inside a scrolling page
+// overflows by the scrollbar width on platforms with classic scrollbars.
+// Breaking out with margins against the parent's own width avoids that.
+// -------------------------------------------------------------------------
+
+.section {
+  position: relative;
+  width: auto;
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+
+.uk-section + .uk-section {
+  border-top: 1px solid var(--ig-border);
+}
+
+// -------------------------------------------------------------------------
+// 11. Banner
+// -------------------------------------------------------------------------
+
+.banner {
+  // Sized by its content so the wordmark can never be clipped.
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem 0;
+  background: linear-gradient(
+    135deg,
+    #{darken($primary, 5%)} 0%,
+    #{darken($primary, 8%)} 50%,
+    #{darken($primary, 3%)} 100%
+  );
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+}
+
+.banner-wordmark {
+  font-family: var(--ig-font-heading);
+  font-size: clamp(2.5rem, 11vw, 7rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--ig-wordmark);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+a .banner-wordmark {
+  transition: color 0.3s ease;
+
+  &:hover { color: var(--ig-heading); }
+}
+
+.banner.home {
+  // Short enough that the navbar below it stays on screen on a laptop.
+  min-height: 68svh;
+  padding-block: 2rem;
+
+  h1 {
+    font-family: var(--ig-font-heading);
+    font-size: clamp(2.5rem, 9vw, 6rem);
+    font-weight: 600;
+    letter-spacing: .3rem;
+    line-height: 1.1;
+    margin-top: 1rem;
+    color: var(--ig-banner-text);
+  }
+}
+
+.banner-subtitle {
+  font-family: var(--ig-font-body);
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  letter-spacing: .2rem;
+  font-style: italic;
+  color: var(--ig-banner-text);
+  margin-top: .5rem;
+}
+
+.home-logo {
+  width: #{"min(38vw, 260px)"};
+  height: auto;
+}
+
+// -------------------------------------------------------------------------
+// 12. Footer
+// -------------------------------------------------------------------------
+
+.footer {
+  color: var(--ig-banner-text);
+  padding-block: 2rem 0;
+
+  a { color: var(--ig-banner-text); text-decoration: underline; }
+
+  .footer-copyright { margin-top: 0; }
+
+  .icon-svg { fill: currentColor; }
+}
+
+.footer-title {
+  overflow: hidden;
+  line-height: 0.8;
+}
+
+.footer-wordmark {
+  display: block;
+  font-family: var(--ig-font-heading);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 10vw, 6rem);
+  color: var(--ig-wordmark);
+  margin-bottom: -0.18em;
+  overflow-wrap: anywhere;
+}
+
+// -------------------------------------------------------------------------
+// 13. Blog cards
+// -------------------------------------------------------------------------
+
+$shape-size: 250px;
+$shape-margin: 4px;
+$shape-full: calc(1.732 * #{$shape-size} + 4 * #{$shape-margin} - 1px);
+
+.card-post {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  margin-block: 2rem 1rem;
+  transition: transform 0.25s ease;
+
+  &:hover { transform: translateY(-3px); }
+
+  .image {
+    grid-row: 1;
+    grid-column: 1;
+    z-index: 1;
+    align-self: center;
+  }
+
+  // The card slides under the thumbnail by `margin-left`, and pays that back
+  // as padding so the text still starts clear of the image.
+  .content {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: center;
+    margin-left: -5rem;
+    padding-left: 7rem;
+    background-color: var(--ig-surface);
+    color: var(--ig-text);
+  }
+
+  .card-post-title {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    margin-top: 0;
+  }
+
+  .card-post-link {
+    color: var(--ig-heading);
+    text-decoration: none;
+
+    &:hover, &:focus-visible { color: var(--ig-link); text-decoration: underline; }
+  }
+
+  .card-post-date {
+    display: block;
+    text-align: right;
+    color: var(--ig-muted);
+    font-family: var(--ig-font-heading);
+    font-size: .9rem;
+  }
+
+  .card-post-summary {
+    color: var(--ig-text);
+    margin-bottom: 0;
+  }
+
+  // Below the medium breakpoint the thumbnail sits above the card instead of
+  // overlapping it, which is what used to put text under the image.
+  @media (max-width: $breakpoint-medium) {
+    grid-template-columns: 1fr;
+
+    .image {
+      grid-row: 1;
+      justify-self: center;
+    }
+
+    .content {
+      grid-row: 2;
+      grid-column: 1;
+      margin-left: 0;
+      margin-top: -2rem;
+      padding-left: 1.5rem;
+      padding-top: 3rem;
+    }
+
+    .card-post-title, .card-post-date { text-align: left; }
+  }
+}
+
+// -------------------------------------------------------------------------
+// 14. Shape thumbnails
+// -------------------------------------------------------------------------
 
 .shape {
   position: absolute;
-  top: 1px;
-  left: 1px;
-  right: 2px;
-  bottom: 1px;
-  background: $global-background;
+  inset: 1px 2px 1px 1px;
+  background: var(--ig-bg);
   background-repeat: no-repeat;
   background-position: 50% 50%;
   background-size: cover;
 }
 
 .image-shape {
-  width: $size;
-  height: $size;
-  margin: $margin;
+  width: $shape-size;
+  height: $shape-size;
+  margin: $shape-margin;
   display: inline-block;
+  max-width: 100%;
 
   .border {
     position: absolute;
-    width: $size;
-    height: $size;
-    background: $global-color;
-    $size2: calc(#{$size} * 0.99) ;
+    width: $shape-size;
+    height: $shape-size;
+    background: var(--ig-heading);
 
-    .hexagon {
-      height: calc(#{$size2} * 1.1547) !important;
-    }
+    .hexagon { height: calc(#{$shape-size} * 1.1547) !important; }
   }
-}
-
-.list-grid{
-  display: flex;
-  justify-content: center;
-  padding-bottom: 20px;
-  overflow: scroll;
-
-.list-container{
-  font-size: 0 ; /* Disable white space between inline block elements */
-  text-align: center;
-
-  &::before{
-    content: "";
-    width: calc(#{$size} / 2 + #{$margin});
-    float: left;
-    shape-outside: repeating-linear-gradient(#0000 0 calc(#{$full} - 3px),#000 0 #{$full});
-  }
-
-  .list-item {
-    min-width: 0;
-    width: $size;
-    height: $size;
-    margin: $margin;
-    display: inline-block;
-    font-size: initial;
-  }
-
-  .hexagon {
-    margin-bottom: calc(#{$margin} - #{$size} * 0.2885);
-  }
-  .circle {
-    margin-bottom: calc(#{$margin} - #{$size} * 0.1);
-  }
-
-  @media (max-width: 450px ){
-    .hexagon,
-    .circle {
-      margin-bottom: 5px;
-    }
-  }
-}
-
-.list-overlay-circle{
-  border-radius: 50%;
-}
-
-.list-container-hexagon ,
-.list-container-circle{
-  text-align: unset;
-
-  &::before{
-    content: "";
-    width: calc(#{$size} / 2 + #{$margin});
-    float: left;
-    height: 120%;
-    shape-outside: repeating-linear-gradient(
-      #0000 0 calc(#{$full} - 3px),
-      #000 0 #{$full}
-    );
-  }
-  padding-bottom: calc(#{$margin} - #{$size} * 2);
-  @media (max-width: 450px ){
-    padding-bottom: 5px;
-  }
-}
-
-.list-overlay{
-  position: relative;
-  background-color: black;
-  opacity: 0.7;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  transition: opacity 0.3s ease; /* Add a transition for smooth opacity change */
-
-  &:hover  {
-    opacity: .9; /* Show overlay with full opacity on hover */
-  }
-}
-
-.list-item-content {
-  position: absolute;
-  width: 95%;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  color: lighten($muted, 20%);
-  z-index: 1;
-
-  h2 {
-    color: lighten($inverse, 20%);
-    font-size: 1.5em;
-    z-index: 1;
-  }
-
-  p {
-    text-transform: uppercase;
-    z-index: 1;
-  }
-}
 }
 
 .circle {
   clip-path: circle(50% at 50% 50%);
-  -webkit-clip-path: circle(50% at 50% 50%);
 }
 
 .bevel {
-  -webkit-clip-path: polygon(20% 0%, 80% 0%, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 0% 20%);
   clip-path: polygon(20% 0%, 80% 0%, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 0% 20%);
 }
 
-.rabbet{
-  -webkit-clip-path: polygon(0% 15%, 15% 15%, 15% 0%, 85% 0%, 85% 15%, 100% 15%, 100% 85%, 85% 85%, 85% 100%, 15% 100%, 15% 85%, 0% 85%);
+.rabbet {
   clip-path: polygon(0% 15%, 15% 15%, 15% 0%, 85% 0%, 85% 15%, 100% 15%, 100% 85%, 85% 85%, 85% 100%, 15% 100%, 15% 85%, 0% 85%);
 }
 
 .hexagon {
-  -webkit-clip-path: polygon(0% 25%, 0% 75%, 50% 100%, 100% 75%, 100% 25%, 50% 0%);
   clip-path: polygon(0% 25%, 0% 75%, 50% 100%, 100% 75%, 100% 25%, 50% 0%);
-  height: calc(#{$size} * 1.1547) !important;
+  height: calc(#{$shape-size} * 1.1547) !important;
 }
 
 .octagon {
-  -webkit-clip-path: polygon(29.29% 0%, 70.71% 0%, 100% 29.29%, 100% 70.71%, 70.71% 100%, 29.29% 100%, 0% 70.71%, 0% 29.29%);
   clip-path: polygon(29.29% 0%, 70.71% 0%, 100% 29.29%, 100% 70.71%, 70.71% 100%, 29.29% 100%, 0% 70.71%, 0% 29.29%);
 }
 
+// -------------------------------------------------------------------------
+// 15. Grid section
+// -------------------------------------------------------------------------
 
-.card-post {  
-  min-height: 500px;
-  max-height: 600px;
-  margin-top: 120px;
-  margin-bottom: unset;
+.list-grid {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 20px;
+  overflow: auto;
 
-  .image {
+  .list-container {
+    font-size: 0;
+    text-align: center;
+
+    &::before {
+      content: "";
+      width: calc(#{$shape-size} / 2 + #{$shape-margin});
+      float: left;
+      shape-outside: repeating-linear-gradient(#0000 0 calc(#{$shape-full} - 3px), #000 0 #{$shape-full});
+    }
+
+    .list-item {
+      min-width: 0;
+      width: $shape-size;
+      height: $shape-size;
+      margin: $shape-margin;
+      display: inline-block;
+      font-size: initial;
+      animation: fadeIn 0.4s ease both;
+
+      @for $i from 1 through 20 {
+        &:nth-child(#{$i}) { animation-delay: #{$i * 0.05}s; }
+      }
+    }
+
+    .hexagon { margin-bottom: calc(#{$shape-margin} - #{$shape-size} * 0.2885); }
+    .circle  { margin-bottom: calc(#{$shape-margin} - #{$shape-size} * 0.1); }
+
+    @media (max-width: 450px) {
+      .hexagon, .circle { margin-bottom: 5px; }
+    }
+  }
+
+  .list-overlay-circle { border-radius: 50%; }
+
+  .list-container-hexagon,
+  .list-container-circle {
+    text-align: unset;
+    padding-bottom: calc(#{$shape-margin} - #{$shape-size} * 2);
+
+    &::before {
+      content: "";
+      width: calc(#{$shape-size} / 2 + #{$shape-margin});
+      float: left;
+      height: 120%;
+      shape-outside: repeating-linear-gradient(#0000 0 calc(#{$shape-full} - 3px), #000 0 #{$shape-full});
+    }
+
+    @media (max-width: 450px) { padding-bottom: 5px; }
+  }
+
+  // The scrim is its own layer, so the label on top stays fully opaque and
+  // keeps its contrast ratio.
+  .list-overlay {
     position: relative;
-    top: 100px;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    transition: background-color 0.3s ease;
+    background-color: rgba(0, 0, 0, 0.55);
+
+    &:hover, &:focus-within { background-color: rgba(0, 0, 0, 0.75); }
   }
 
-  .content{
-    position: relative;
-    width: 75%;
-    bottom: 330px;
-
-    h1, p {
-      color: $global-color;
-    }
-    h5 {
-      color: $global-emphasis-color;
-    }
-  }
-
-  @media (max-width: $breakpoint-medium) {
-    min-height: unset;
-    max-height: unset;
-    margin-top: unset;
-
-    .image {
-      top: 0;
-      left: 50%;
-      transform: translate(-50%, 0%);
-    }
-
-    .content {
-      width: unset;
-      top: -160px;
-
-      h1 {
-        margin-top: 200px;
-      }
-    }
-  }
-}
-
-.banner {
-  height: 160px;
-  background-color: darken($primary, 5%);
-  overflow: hidden;
-
-  h1 {
-    font-size : 7rem;
-    font-weight : 800;
-    text-transform : uppercase;
-    color: darken($primary, 12%);
-    margin-left: 20px;
-    margin-top: 30px;
-
-    // media screen smaller than 768px
-    @media (max-width: $breakpoint-small) {
-      font-size : 5rem;
-    }
-  }
-  a {
-    h1 {
-      &:hover {
-        color: darken($primary, 18%);
-        // Add any other styles you want for the hover effect
-      }
-    }
-  }
-  .banner-top{
-    h1{
-      margin-top: 40px;
-      font-size : 9rem;
-      // media screen smaller than 768px
-      @media (max-width: $breakpoint-small) {
-        margin-top: 100px;
-        font-size : 7rem;
-      }
-    }
-  }
-
-}
-
-.section {
-  width: 100vw;
-  position: relative;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
-}
-
-.home{
-  height: 90vh;
-
-  .banner{
-    height: 120px;
-  }
-
-  h1 {
-    margin-top: 20px;
-    font-size : 6rem;
-    font-weight : 600;
-    letter-spacing: .5rem;
-    text-transform : none;
-    color: lighten($primary, 20%);
-  }
-  h2 {
-    font-size : 2rem;
-    font-weight : 400;
-    letter-spacing: .3rem;
-    color: lighten($primary, 20%);
-  }
-  @media (max-width: $breakpoint-medium) {
-
-    h1 {
-      font-size : 2.5rem !important;
-    }
-    h2 {
-      font-size : 1.5rem !important;
-    }
-  }
-}
-
-.footer {
-  position: relative;
-  color: darken($muted, 30%);
-  
-  h3{
-    margin-top: 20px;
-    color: darken($muted, 30%);
-  }
-
-  .footer-title{
+  .list-item-content {
     position: absolute;
-    bottom: 0;
-    right: 0;
-    overflow: hidden !important;
+    width: 95%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #fff;
+    z-index: 2;
 
-    h1 {
-      margin-bottom: -40px;
-      @media screen and (max-width: 768px) {
-        font-size: 4rem;
-        margin-bottom: -25px;
-      }
+    h2 {
+      color: #fff;
+      font-size: 1.5em;
+      margin: 0;
     }
+
+    p { text-transform: uppercase; }
   }
 }
 
-.tags {
-  &:hover{
-    text-decoration: none;
-    color: invert($global-color);
-  }
-  .counter{
-    top: -8px;
-    font-size: 1rem;
-    position: absolute; 
-  }
-}
+// -------------------------------------------------------------------------
+// 16. Timeline
+//
+// Laid out on a grid rather than with fixed pixel offsets, so it collapses to
+// a single column on narrow viewports instead of running off the page.
+// -------------------------------------------------------------------------
 
-
-/* Styles for screens up to 768px wide (small screens) */
-@media (max-width: $breakpoint-small) {
-  /* Your styles for small screens go here */
-}
-
-/* Styles for screens between 768px and 992px (medium screens) */
-@media (min-width: $breakpoint-small) and (max-width: $breakpoint-medium) {
-  /* Your styles for medium screens go here */
-}
-
-/* Styles for screens between 992px and 1200px (large screens) */
-@media (min-width: $breakpoint-medium) and (max-width: $breakpoint-large) {
-  /* Your styles for large screens go here */
-  .banner h1 {
-    margin-top: 0px;
-  }
-}
-
-/* Styles for screens larger than 1200px (extra-large screens) */
-@media (min-width: $breakpoint-large) {
-  /* Your styles for extra-large screens go here */
-}
-
+$timeline-rail: 150px;
+$timeline-dot: 30px;
 
 .timeline-vertical {
   position: relative;
 
   &::before {
     content: '';
-    background: $primary;
-    width: 5px;
-    height: 98.7%;
     position: absolute;
-    left: 120px;
+    top: 0;
+    bottom: 0;
+    left: calc(#{$timeline-rail} - 30px);
+    width: 5px;
+    background: var(--ig-primary);
   }
 
-  .timeline-content {
-    width: 45%;
+  @media (max-width: $breakpoint-small) {
+    &::before { left: 9px; }
   }
 }
 
-
 .timeline-item {
+  animation: fadeInUp 0.4s ease both;
+  position: relative;
+
   .timeline-img {
     background-size: cover;
-  }
-
-  .timeline-img {
-
     height: 200px;
     position: relative;
     margin-bottom: 20px;
-  
+
     h2 {
       position: absolute;
-      bottom: 5px;
-      left: 20px;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: 0;
+      padding: .5rem 1rem;
+      color: #fff;
+      background: rgba(0, 0, 0, .55);
     }
   }
 
   .timeline-date {
     display: inline-block;
-    width: 70px;
-    padding: 10px;
-    position: relative;
-    top: 80px;
-    left: 10px;
-    text-wrap: wrap;
+    width: 90px;
+    padding: 10px 0;
+    color: var(--ig-muted);
+    font-family: var(--ig-font-heading);
+    font-size: .85rem;
   }
 
   .timeline-content {
-    max-width: 100%;
-    width: auto;
-    margin-left: 150px;
     position: relative;
-    padding: 10px 30px;
+    margin-left: $timeline-rail;
+    padding: 1rem 1.5rem;
     border-radius: 4px;
-    background: $emphasis;
-    height: 100%;
+    background: var(--ig-fill-emphasis);
+    color: var(--ig-on-emphasis);
+
+    h2, h3 { color: var(--ig-on-emphasis); }
+    p { color: var(--ig-on-emphasis); }
 
     &::after {
       content: '';
@@ -486,193 +1044,261 @@ html {
     }
   }
 
-  p {
-    color: $muted;
-  }
-
-  h2 {
-    color: lighten($muted, 10%);
-  }
-
-  a {
-    background: $primary;
-    color: $global-muted-background;
+  a.timeline-link {
+    background: var(--ig-fill-primary);
+    color: var(--ig-on-primary);
     padding: 8px 20px;
     text-transform: uppercase;
-    margin-bottom: 20px;
-    margin-top: 10px;
+    margin: 10px 0 20px;
     display: inline-block;
     border-radius: 2px;
-  
-    &:hover, &:active, &:focus {
-      background: darken($primary, 10%);
+    transition: background-color 0.2s ease;
+
+    &:hover, &:focus-visible {
+      background: var(--ig-link-hover);
+      color: var(--ig-bg);
       text-decoration: none;
     }
-  
   }
 
   .timeline-dot {
-    width: 30px;
-    height: 30px;
-    background: $primary;
+    width: $timeline-dot;
+    height: $timeline-dot;
+    background: var(--ig-primary);
     border-radius: 50%;
     position: absolute;
+    transition: transform 0.2s ease;
   }
 
   .timeline-card {
     padding: 0 !important;
-    color: $muted;
-  
-    p {
-      padding: 0 20px;
-    }
-  
-    a {
-      margin-left: 20px;
-    }
+
+    p { padding: 0 20px; }
+    a { margin-left: 20px; }
   }
 }
 
 .timeline-tags {
   font-size: 1rem;
-  background-color: $global-primary-background !important;
-  color: lighten($primary, 50%) !important;
+  background-color: var(--ig-fill-primary) !important;
+  color: var(--ig-on-primary) !important;
 }
 
 .timeline-item-vertical {
-  width: 90%;
+  display: grid;
+  grid-template-columns: #{$timeline-rail} 1fr;
+  align-items: start;
+
+  .timeline-date { grid-column: 1; }
 
   .timeline-content {
+    grid-column: 2;
+    margin-left: 0;
+
     &::after {
-      top: 30px;
+      top: 25px;
       left: -15px;
       border-width: 10px 15px 10px 0;
-      border-color: transparent $emphasis transparent transparent;
+      border-color: transparent var(--ig-fill-emphasis) transparent transparent;
     }
   }
 
   .timeline-dot {
-    left: 122.5px;
-    margin-top: 25px;
-    margin-left: -15px;
+    left: calc(#{$timeline-rail} - 45px);
+    top: 20px;
+  }
+
+  @media (max-width: $breakpoint-small) {
+    grid-template-columns: 1fr;
+    padding-left: 40px;
+
+    .timeline-date, .timeline-content { grid-column: 1; }
+    .timeline-content::after { display: none; }
+    .timeline-dot { left: -3px; top: 14px; }
   }
 }
 
+// Sliders used to pull in UIkit's whole uk-light inverse sheet (half the CSS
+// bundle) just to make the prev/next arrows legible over imagery.
+.slider-overlay-nav .uk-slidenav {
+  color: #fff;
+  background: rgba(0, 0, 0, .45);
+  border-radius: 50%;
+  padding: .4rem;
+
+  &:hover, &:focus-visible { color: #fff; background: rgba(0, 0, 0, .7); }
+}
+
 .timeline-horizontal {
+  position: relative;
+
   &::before {
     content: '';
-    background: $primary;
+    background: var(--ig-primary);
     height: 5px;
     width: 100%;
     position: absolute;
     top: 40px;
   }
 
-  .timeline-content {
-    width: 80%;
-  }
+  .timeline-content { width: 80%; }
 }
 
 .timeline-item-horizontal {
   position: relative;
   top: 50px;
-  height: 100%;
-  
-  .timeline-dot {
-    left: 165px;
-    top: -22px;
-  }
+
+  .timeline-dot { left: 165px; top: -22px; }
 
   .timeline-content {
     top: -10px;
+    margin-left: 0;
 
     &::after {
-      content: '';
       top: -15px;
       left: 20px;
       border-width: 0 10px 15px 10px;
-      border-color: transparent  transparent $emphasis transparent;
+      border-color: transparent transparent var(--ig-fill-emphasis) transparent;
     }
   }
 
   .timeline-date {
+    position: absolute;
     top: -37px;
-    color: $primary;
     left: 220px;
-    padding: unset;
     width: 200px;
+    color: var(--ig-banner-text);
+  }
+
+  @media (max-width: $breakpoint-small) {
+    .timeline-dot, .timeline-date { position: static; }
+    .timeline-content { width: 100%; }
   }
 }
 
-
-blockquote {
-  margin-top: 30px;
-  color: $global-link-color;
-  border-left-color: $primary;
-  padding: 0 20px;
-}
-
-
-.btn-more{
-  background-color: $inverse !important;
-}
+// -------------------------------------------------------------------------
+// 17. Callouts
+// -------------------------------------------------------------------------
 
 .callout {
-  border-left: 4px solid;
+  border-left: 4px solid var(--callout-accent, var(--ig-primary));
   border-radius: 4px;
   padding: 1rem 1.25rem;
   margin: 1.5rem 0;
-  background-color: $global-muted-background;
+  background-color: var(--ig-surface-2);
 
   .callout-title {
+    font-family: var(--ig-font-heading);
     font-weight: 700;
     font-size: 1.1rem;
     margin-bottom: 0.5rem;
+    color: var(--callout-accent, var(--ig-heading));
   }
 
   .callout-body {
-    p:last-child {
-      margin-bottom: 0;
-    }
-
-    blockquote {
-      margin-top: 0.5rem;
-    }
+    p:last-child { margin-bottom: 0; }
+    blockquote { margin-top: 0.5rem; }
   }
 
-  &.callout-warning {
-    border-left-color: #e6a117;
-    background-color: rgba(230, 161, 23, 0.08);
+  // Accents are chosen to clear 4.5:1 on both the light and the dark surface.
+  &.callout-note      { --callout-accent: #0a6c9e; }
+  &.callout-tip       { --callout-accent: #15704a; }
+  &.callout-warning   { --callout-accent: #8a5a00; }
+  &.callout-important { --callout-accent: #a4262c; }
+}
 
-    .callout-title {
-      color: #b5800f;
-    }
+@mixin ig-dark-callouts {
+  .callout {
+    &.callout-note      { --callout-accent: #6ab8e8; }
+    &.callout-tip       { --callout-accent: #64c89a; }
+    &.callout-warning   { --callout-accent: #e0a63c; }
+    &.callout-important { --callout-accent: #f08a8f; }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include ig-dark-callouts; }
+}
+
+:root[data-theme="dark"] { @include ig-dark-callouts; }
+
+// -------------------------------------------------------------------------
+// 18. Misc
+// -------------------------------------------------------------------------
+
+.btn-more {
+  background-color: var(--ig-fill-primary) !important;
+  color: var(--ig-on-primary) !important;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+
+  &:hover { transform: translateY(-1px); }
+}
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  padding: 0.5rem 1rem;
+  background: var(--ig-fill-primary);
+  color: var(--ig-on-primary);
+  z-index: 9999;
+  font-family: var(--ig-font-heading);
+  transition: top 0.2s ease;
+
+  &:focus { top: 0; }
+}
+
+.icon-svg {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.125em;
+  fill: currentColor;
+}
+
+.uk-icon-button .icon-svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.colour-card {
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--ig-surface) !important;
+  color: var(--ig-text);
+  border-left: 1.5rem solid var(--colour-card-accent, var(--ig-primary));
+
+  .uk-cover-container { height: 100%; min-height: 220px; }
+
+  .uk-card-title, h2, h3 { color: var(--ig-heading); }
+  .uk-card-body p { color: var(--ig-text); }
+}
+
+.swatch-card {
+  position: relative;
+  overflow: hidden;
+
+  img { object-fit: contain; max-height: 70%; }
+
+  .swatch-title {
+    margin: 0;
+    font-size: 1.2rem;
   }
 
-  &.callout-important {
-    border-left-color: #d33;
-    background-color: rgba(221, 51, 51, 0.08);
-
-    .callout-title {
-      color: #c22;
-    }
+  .uk-panel {
+    background: rgba(0, 0, 0, .6);
   }
 
-  &.callout-note {
-    border-left-color: #0072B2;
-    background-color: rgba(0, 114, 178, 0.08);
+  .swatch-title a {
+    color: #fff;
+    text-decoration: none;
 
-    .callout-title {
-      color: #0072B2;
-    }
+    &:hover, &:focus-visible { text-decoration: underline; }
   }
+}
 
-  &.callout-tip {
-    border-left-color: #198754;
-    background-color: rgba(25, 135, 84, 0.08);
-
-    .callout-title {
-      color: #198754;
-    }
-  }
+.mermaid {
+  background: transparent;
+  border: 0;
+  text-align: center;
 }

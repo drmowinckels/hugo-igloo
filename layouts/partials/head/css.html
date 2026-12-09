@@ -1,20 +1,23 @@
-{{ $css := newScratch }}
-<!-- CSS -->  
-{{ $colors := resources.Get "igloo-colors.scss" }}
-{{ $colors := $colors | resources.ExecuteAsTemplate "colors.scss" . }}
-{{ $css.Set "bundle" (slice $colors) }}
+{{- /* Font files are preloaded so the first paint is not blocked on the CSS
+       parse discovering them. Only the two regular faces are preloaded; the
+       rest load on demand via unicode-range and font-display: swap. */ -}}
+{{- range slice "fonts/outfit/outfit-latin-400-normal.woff2" "fonts/newsreader/newsreader-latin-400-normal.woff2" }}
+  {{- with resources.Get . | fingerprint }}
+  <link rel="preload" as="font" type="font/woff2" href="{{ .RelPermalink }}" crossorigin>
+  {{- end }}
+{{- end }}
 
-{{ range $.Site.Params.aesthetics.customSass }}
-    {{ $css.Add "bundle"  (resources.Get . | slice) }}
-{{ end }}
+{{- $parts := slice
+    (resources.Get "igloo-fonts.scss" | resources.ExecuteAsTemplate "igloo-fonts.scss" .)
+    (resources.Get "igloo-colors.scss" | resources.ExecuteAsTemplate "igloo-colors.scss" .)
+-}}
+{{- range site.Params.aesthetics.customSass }}
+    {{- $parts = $parts | append (resources.Get .) }}
+{{- end }}
+{{- $parts = $parts | append (resources.Get "igloo-site.scss") }}
+{{- $parts = $parts | append (resources.Get "igloo-chroma.scss") }}
 
-{{ $css.Add "bundle"  (resources.Get "igloo-site.scss" | slice) }}
-{{ $scss := $css.Get "bundle" | resources.Concat "bundle.scss" }} 
-{{ with $scss | toCSS | minify | fingerprint }}
-    <link rel="stylesheet" href="{{ .RelPermalink }}" 
-    integrity="{{ .Data.Integrity }}" 
-    crossorigin="anonymous">
-{{ end }}
-
-<!-- font awesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" crossorigin="anonymous">
+{{- with $parts | resources.Concat "igloo-bundle.scss" | toCSS (dict "outputStyle" "compressed") | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}"
+    integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+{{- end }}

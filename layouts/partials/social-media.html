@@ -1,12 +1,12 @@
-<a href="{{ .link }}" 
-    target="_blank" 
-    class="uk-icon-button" 
-    {{ with .text }} aria-label="{{ . }}" {{end}}
-    {{ if isset . "icon_pack" }}
-        >
-        <i class="{{.icon_pack}} fa-{{.icon}}"></i>
-    {{ else }}
-        uk-icon="{{ .icon }}" 
-        >
-    {{end}}
+{{- /* One social link. Expects a dict with `link`, `icon` and optionally
+       `text` (used as the accessible name) and `icon_pack`. */ -}}
+{{- with .link -}}
+<a href="{{ . }}"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="uk-icon-button"
+    aria-label="{{ $.text | default ($.icon | humanize) }}"
+    {{ if not (isset $ "icon_pack") }}uk-icon="{{ $.icon }}"{{ end }}>
+    {{ if isset $ "icon_pack" }}{{ partial "icons/svg.html" $.icon }}{{ end }}
 </a>
+{{- end -}}

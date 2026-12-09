@@ -1,0 +1,16 @@
+{{- /* Renders the page's lead image at a fixed width, with intrinsic
+       dimensions so it reserves layout space. Expects a page context. */ -}}
+{{- $img := partial "funcs/get_image.html" . -}}
+{{- with $img -}}
+  {{- $w := 600 -}}
+  {{- $resized := . -}}
+  {{- if and (gt .Width $w) (ne .MediaType.SubType "svg") -}}
+    {{- $resized = .Resize (printf "%dx webp q85" $w) -}}
+  {{- end -}}
+  <img src="{{ $resized.RelPermalink }}"
+       width="{{ $resized.Width }}" height="{{ $resized.Height }}"
+       alt="{{ $.Params.image_alt | default "" }}"
+       class="uk-border-rounded article-image"
+       {{ if $.Params.image_alt }}{{ else }}aria-hidden="true"{{ end }}
+       loading="lazy" decoding="async">
+{{- end -}}

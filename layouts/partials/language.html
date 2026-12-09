@@ -1,16 +1,20 @@
-<div class="uk-navbar-item">
-    <div class="uk-inline">
-        <button class="uk-button uk-button-default" type="button">
-            {{ with .Site.Language }}{{ .LanguageName }}{{ else }}Language{{ end }} <span uk-icon="icon: chevron-down"></span>
-        </button>
-        <div uk-dropdown="mode: click">
-            <ul class="uk-nav uk-dropdown-nav">
-                {{ range .Site.Languages }}
-                    <li>
-                        <a href="{{ .Lang }}{{ .RelPermalink }}" hreflang="{{ .Lang }}">{{ .LanguageName }}</a>
-                    </li>
-                {{ end }}
-            </ul>
-        </div>
+{{ $translations := .AllTranslations }}
+{{ if and (gt (len hugo.Sites) 1) $translations }}
+<nav class="uk-inline" aria-label="{{ i18n "language" | default "Language" }}">
+    <button class="uk-button uk-button-default" type="button" aria-haspopup="true">
+        {{ or site.Language.Label site.Language.Lang }}
+        <span uk-icon="icon: chevron-down" aria-hidden="true"></span>
+    </button>
+    <div uk-dropdown="mode: click">
+        <ul class="uk-nav uk-dropdown-nav">
+            {{ range $translations }}
+                <li {{ if eq .Language.Lang site.Language.Lang }}class="uk-active"{{ end }}>
+                    <a href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}">
+                        {{ or .Language.Label .Language.Lang }}
+                    </a>
+                </li>
+            {{ end }}
+        </ul>
     </div>
-</div>
+</nav>
+{{ end }}

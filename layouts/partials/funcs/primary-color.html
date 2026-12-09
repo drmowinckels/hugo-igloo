@@ -1,0 +1,5 @@
+{{- with site.Params.aesthetics.primary -}}
+  {{- return . -}}
+{{- else -}}
+  {{- return (index hugo.Data.colors (site.Params.aesthetics.design | default "icicle")) -}}
+{{- end -}}

@@ -18,6 +18,71 @@ To add yout own, use the [realfavicongenerator](https://realfavicongenerator.net
 to generate icons. Download your icon bundle,
 and place replace `static/favicon/` with the extracted folder.
 
+## Required site configuration
+
+### Syntax highlighting
+
+Code blocks are highlighted at build time by Hugo's own Chroma, not by
+highlight.js in the browser. The `aesthetics.highightStyle` parameter is gone;
+configure Chroma instead:
+
+```toml
+[markup.highlight]
+  style = "github"   # https://xyproto.github.io/splash/docs/
+  noClasses = false  # required: the theme ships the class-based stylesheet
+```
+
+The theme's stylesheet (`assets/igloo-chroma.scss`) carries both a light and a
+dark variant. To change the palette, regenerate it:
+
+```bash
+hugo gen chromastyles --style=<light-style> > light.css
+hugo gen chromastyles --style=<dark-style>  > dark.css
+```
+
+and paste the rules into the corresponding blocks of `igloo-chroma.scss`.
+
+### Maths
+
+Set `math: true` in a page's front matter to load KaTeX on that page only, and
+enable Goldmark's passthrough extension so the delimiters survive to the HTML:
+
+```toml
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    block  = [['\\[', '\\]'], ['$$', '$$']]
+    inline = [['\\(', '\\)'], ['$', '$']]
+```
+
+### Diagrams
+
+Fenced ```` ```mermaid ```` blocks render client side. Mermaid is only fetched
+on pages that contain one.
+
+## Colours and dark mode
+
+Every colour in the theme comes from a `--ig-*` custom property defined in
+`assets/igloo-site.scss`, derived from the single `aesthetics.primary` colour
+(or a named `aesthetics.design` preset). Dark mode is a swap of those tokens,
+so new components inherit it for free as long as they are written against the
+tokens rather than against raw colours.
+
+Dark mode follows `prefers-color-scheme`. Setting `data-theme="light"` or
+`data-theme="dark"` on `<html>` overrides it; the theme ships no toggle UI.
+
+## Adding UIkit components
+
+`assets/igloo-site.scss` imports UIkit component by component rather than the
+whole framework, and `layouts/partials/head/js.html` loads `uikit-core` with
+`slider`, `filter` and `parallax` pulled in per page. If you use a UIkit
+component the theme does not already use:
+
+1. add its `@import` to section 3 of `assets/igloo-site.scss`;
+2. if its JavaScript is not in `uikit-core`, set
+   `{{ page.Store.Set "uikit-<name>" true }}` in your template and add the name
+   to the list in `layouts/partials/footer.html`.
+
 ## Usage
 
 To use your custom theme with Hugo, copy the theme directory to the `themes` directory of your Hugo site. Then, set the `theme` parameter in your site's configuration file to the name of your custom theme.

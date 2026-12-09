@@ -1,2 +1,11 @@
 404_title:  'Uffda!'
 404_description: "Enten har du funnet en feil, eller du bare finner på ting. Denne siden eksisterer ikke!"
+skip_to_content: 'Hopp til innhold'
+language: 'Språk'
+table_of_contents: 'Innholdsfortegnelse'
+cite_this: 'Siter denne siden'
+close: 'Lukk'
+back_home: 'Tilbake til forsiden'
+main_menu: 'Hovedmeny'
+previous: 'Forrige'
+next: 'Neste'

@@ -4,19 +4,16 @@
 <!-- Navbar -->
 <div id="smallnav" uk-offcanvas="flip: true" class="uk-offcanvas">
     <div class="uk-offcanvas-bar">
+        <button class="uk-offcanvas-close" type="button" uk-close
+            aria-label="{{ i18n "close" }}"></button>
+        {{ partial "header/logo.html" . }}
         <ul class="uk-nav">
-            {{ with $.Site.Params.aesthetics.logo }}
-                {{- $logo := resources.Get . }}
-                <a class="uk-navbar-item uk-logo" href="{{ $.Site.BaseURL }}">
-                    <img src="{{ $logo.RelPermalink }}" width="40">
-                </a> 
-            {{ end }}
             {{ range $i, $el := .Site.Menus.main  }}
                 <li>
                     <a href="{{ $el.URL | relLangURL }}">
                         {{ $el.Name }}
                         {{ if $el.HasChildren }}
-                            <span uk-icon="chevron-down"></span>
+                            <span uk-icon="chevron-down" aria-hidden="true"></span>
                         {{ end }}
                     </a>
                     {{ if $el.HasChildren }}
@@ -35,10 +32,13 @@
         </ul>
     </div>
 </div>
-<a class="uk-navbar-container uk-navbar-left uk-navbar-toggle uk-hidden@s" uk-toggle="target: #smallnav" uk-navbar-toggle-icon></a>
+<nav class="uk-navbar-container uk-navbar-left uk-hidden@s" aria-label="{{ i18n "main_menu" }}">
+    <button class="uk-navbar-toggle" type="button" uk-toggle="target: #smallnav"
+        uk-navbar-toggle-icon aria-label="{{ i18n "main_menu" }}"></button>
+</nav>
 
 <div class="uk-visible@s" uk-sticky="sel-target: .uk-navbar-container; cls-active: uk-navbar-sticky">
-    <nav class="uk-navbar-container">   
+    <nav class="uk-navbar-container" aria-label="{{ i18n "main_menu" }}">   
         <div uk-navbar>     
             <div class="uk-navbar-center">
                 {{ range $i, $el := .Site.Menus.main  }}
@@ -47,12 +47,7 @@
                             <ul class="uk-navbar-nav">
                     {{ end }}
                     {{ if eq $i $menuSplit }}
-                        {{ with $.Site.Params.aesthetics.logo }}
-                            {{- $logo := resources.Get . }}
-                            <a class="uk-navbar-item uk-logo" href="{{ $.Site.BaseURL }}">
-                                <img src="{{ $logo.RelPermalink }}" width="40">
-                            </a> 
-                        {{ end }}
+                        {{ partial "header/logo.html" . }}
                         <div class="uk-navbar-center-right">
                             <ul class="uk-navbar-nav"> 
                     {{ end }}
@@ -60,7 +55,7 @@
                         <a href="{{ $el.URL | relLangURL }}">
                             {{ $el.Name }}
                             {{ if $el.HasChildren }}
-                            <span uk-icon="chevron-down"></span>
+                            <span uk-icon="chevron-down" aria-hidden="true"></span>
                             {{ end }}
                         </a>
                         {{ if $el.HasChildren }}
