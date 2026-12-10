@@ -1,24 +1,19 @@
-{{ page.Store.Set "uikit-slider" true }}
 {{ $data := newScratch }}
 {{ $data.Set "content" .Pages }}
 {{ if isset .Params "data" }}
-    {{ $tmp := (.Resources.GetMatch (printf "**%s" .Params.data)) }}
-    {{ $data.Set "content" ($tmp.Content | transform.Unmarshal ) }}
+    {{ with .Resources.GetMatch (printf "**%s" .Params.data) }}
+        {{ $data.Set "content" (.Content | transform.Unmarshal) }}
+    {{ end }}
 {{ end }}
-{{ $form := .Site.Params.dateFormat | default "Jan 02, 2006" }}
-{{ $defimg := .Site.Params.aesthetics.logo }}
-<div class="uk-position-relative uk-visible-toggle slider-overlay-nav timeline-horizontal" tabindex="-1" uk-slider="clsActivated: uk-transition-active; center: true">
-
-    <ul class="uk-slider-items uk-grid" >
+{{- /* A scroll container, not a slider: trackpad, touch, keyboard and the
+       scrollbar all work with no JavaScript. tabindex makes it reachable by
+       keyboard, which a scrollable region needs. */ -}}
+<div class="timeline-horizontal" role="region" tabindex="0"
+     aria-label="{{ .Title | plainify }}">
+    <ol class="timeline-track">
         {{ $page := . }}
-        {{ range ($data.Get "content") | first (.Params.n_posts | default 5 ) }}
-            <li class="uk-width-3-4" >
-                {{ partial "timeline/horiz-li.html" (merge . (dict "Resources" $page.Resources)) }}
-            </li>
+        {{ range ($data.Get "content") | first (.Params.n_posts | default 5) }}
+        <li>{{ partial "timeline/horiz-li.html" (merge . (dict "Resources" $page.Resources)) }}</li>
         {{ end }}
-    </ul>
-
-    <a class="uk-position-center-left uk-position-small slide-nav-primary" href uk-slidenav-previous uk-slider-item="previous" aria-label="{{ i18n "previous" }}"></a>
-    <a class="uk-position-center-right uk-position-small slide-nav-primary" href uk-slidenav-next uk-slider-item="next" aria-label="{{ i18n "next" }}"></a>
-
+    </ol>
 </div>

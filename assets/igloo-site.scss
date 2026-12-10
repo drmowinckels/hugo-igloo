@@ -1221,8 +1221,13 @@ $shape-full: calc(1.732 * #{$shape-size} + 4 * #{$shape-margin} - 1px);
 // a single column on narrow viewports instead of running off the page.
 // -------------------------------------------------------------------------
 
+// One gutter width, one dot size, one offset. Everything else is derived, so
+// the rail, the dot, the date and the card's arrow cannot drift apart.
 $timeline-rail: 150px;
 $timeline-dot: 30px;
+$timeline-rail-w: 5px;
+$timeline-axis: 120px;      // centre line of the rail, from the item's left
+$timeline-dot-top: 1.25rem; // how far down the dot (and date) sit
 
 .timeline-vertical {
   position: relative;
@@ -1232,13 +1237,13 @@ $timeline-dot: 30px;
     position: absolute;
     top: 0;
     bottom: 0;
-    left: calc(#{$timeline-rail} - 30px);
-    width: 5px;
+    left: calc(#{$timeline-axis} - #{$timeline-rail-w} / 2);
+    width: $timeline-rail-w;
     background: var(--ig-primary);
   }
 
   @media (max-width: $breakpoint-small) {
-    &::before { left: 9px; }
+    &::before { left: calc(9px - #{$timeline-rail-w} / 2 + 1.5px); }
   }
 }
 
@@ -1345,16 +1350,25 @@ $timeline-dot: 30px;
     margin-left: 0;
 
     &::after {
-      top: 25px;
+      top: calc(#{$timeline-dot-top} + #{$timeline-dot} / 2 - 10px);
       left: -15px;
       border-width: 10px 15px 10px 0;
       border-color: transparent var(--ig-fill-emphasis) transparent transparent;
     }
   }
 
+  // Dot centred on the rail, date centred on the dot, arrow centred on both.
   .timeline-dot {
-    left: calc(#{$timeline-rail} - 45px);
-    top: 20px;
+    left: calc(#{$timeline-axis} - #{$timeline-dot} / 2);
+    top: $timeline-dot-top;
+  }
+
+  // Centred on the dot regardless of font metrics: push the box down to the
+  // dot's centre line, then pull it back by half its own height.
+  .timeline-date {
+    padding: 0;
+    margin-top: calc(#{$timeline-dot-top} + #{$timeline-dot} / 2);
+    transform: translateY(-50%);
   }
 
   @media (max-width: $breakpoint-small) {
@@ -1378,50 +1392,97 @@ $timeline-dot: 30px;
   &:hover, &:focus-visible { color: #fff; background: rgba(0, 0, 0, .7); }
 }
 
+// A real scroll container, not a JS slider. Trackpad, touch, keyboard and the
+// scrollbar all work without any script, which a uk-slider does not give:
+// it only responds to a drag, so a two-finger swipe did nothing.
 .timeline-horizontal {
-  position: relative;
+  --tl-date-h: 1.6rem;
+  --tl-dot: #{$timeline-dot};
+  --tl-rail: #{$timeline-rail-w};
 
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1.5rem;
+  padding-bottom: 1rem;
+  scrollbar-color: var(--ig-primary) transparent;
+
+  &:focus-visible {
+    outline: 3px solid var(--ig-link);
+    outline-offset: 4px;
+  }
+}
+
+.timeline-track {
+  position: relative;
+  display: flex;
+  gap: 1.5rem;
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  padding: 0 1.5rem;
+  list-style: none;
+
+  // The rail spans the whole scrollable track, not just the visible part,
+  // which is why it lives here rather than on the scroll container.
   &::before {
     content: '';
-    background: var(--ig-primary);
-    height: 5px;
-    width: 100%;
     position: absolute;
-    top: 40px;
+    left: 0;
+    right: 0;
+    top: calc(var(--tl-date-h) + var(--tl-dot) / 2 - var(--tl-rail) / 2);
+    height: var(--tl-rail);
+    background: var(--ig-primary);
   }
 
-  .timeline-content { width: 80%; }
+  > li {
+    flex: 0 0 #{"min(82vw, 30rem)"};
+    scroll-snap-align: center;
+  }
 }
 
 .timeline-item-horizontal {
-  position: relative;
-  top: 50px;
+  display: grid;
+  grid-template-rows: var(--tl-date-h) var(--tl-dot) 1fr;
+  justify-items: center;
+  height: 100%;
 
-  .timeline-dot { left: 165px; top: -22px; }
+  // The timeline sits on the page background now, not on a coloured slider,
+  // so the date takes the ordinary muted colour.
+  .timeline-date {
+    grid-row: 1;
+    position: static;
+    width: auto;
+    padding: 0;
+    text-align: center;
+    color: var(--ig-muted);
+  }
 
+  .timeline-dot {
+    grid-row: 2;
+    position: relative;
+    z-index: 1;
+    left: auto;
+    top: auto;
+  }
+
+  // Sized by the grid column, not width:100% — the card is content-box, so
+  // 100% plus its own padding made it wider than its cell and it bled over
+  // the gap into the next card.
   .timeline-content {
-    top: -10px;
+    grid-row: 3;
+    justify-self: stretch;
+    width: auto;
     margin-left: 0;
+    margin-top: .75rem;
 
     &::after {
       top: -15px;
-      left: 20px;
+      left: 50%;
+      transform: translateX(-50%);
       border-width: 0 10px 15px 10px;
       border-color: transparent transparent var(--ig-fill-emphasis) transparent;
     }
-  }
-
-  .timeline-date {
-    position: absolute;
-    top: -37px;
-    left: 220px;
-    width: 200px;
-    color: var(--ig-banner-text);
-  }
-
-  @media (max-width: $breakpoint-small) {
-    .timeline-dot, .timeline-date { position: static; }
-    .timeline-content { width: 100%; }
   }
 }
 
