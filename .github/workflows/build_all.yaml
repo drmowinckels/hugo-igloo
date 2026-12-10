@@ -9,24 +9,27 @@ on:
   pull_request:
 
 jobs:
-  # The consuming site pins 0.154.5 (.Rprofile) while current Hugo is 0.16x.
-  # Guessing which APIs are safe across that range is how this broke once, so
-  # the oldest supported release compiles the site on every change.
+  # theme.toml claims a minimum Hugo version. Guessing it from which APIs the
+  # templates use is how this broke once, so the claim is tested: the oldest
+  # supported release and the latest both compile the example site.
   compat:
     runs-on: ubuntu-latest
-    name: Builds on the oldest supported Hugo
+    name: Builds on Hugo
     strategy:
       fail-fast: false
       matrix:
-        hugo: ['0.154.5', '0.158.0']
+        hugo: ['0.158.0', 'latest']
     steps:
       - uses: actions/checkout@v3
       - uses: peaceiris/actions-hugo@v2
         with:
           hugo-version: ${{ matrix.hugo }}
           extended: true
-      - name: Build
-        run: cd exampleSite && hugo --renderToMemory --themesDir ../..
+      - name: Build, treating deprecations as failures
+        run: |
+          cd exampleSite
+          hugo --renderToMemory --themesDir ../.. 2>&1 | tee out.log
+          ! grep -q "deprecated" out.log || { echo "::error::build emitted deprecation warnings"; exit 1; }
 
   build:
     runs-on: ubuntu-latest

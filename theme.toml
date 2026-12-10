@@ -3,11 +3,11 @@ license = "MIT"
 licenselink = "https://github.com/drmowinckels/hugo-igloo/blob/main/LICENSE.md"
 description = "A geometric personal-site theme with shaped image previews, 14 colour schemes, dark mode and a token-driven palette."
 homepage = "https://github.com/drmowinckels/hugo-igloo"
-tags = ["blog", "personal", "portfolio", "responsive", "customizable"]
+demosite = "https://drmowinckels.io/hugo-igloo/"
+tags = ["blog", "personal", "portfolio", "responsive", "customizable", "accessibility", "dark-mode", "multilingual", "minimal"]
 features = ["blog", "dark-mode", "multilingual", "syntax-highlighting", "math", "diagrams", "comments", "taxonomies"]
-# Tested in CI on this version and on current Hugo, rather than inferred from
-# which APIs the templates happen to use — see the `compat` job.
-min_version = "0.154.5"
+# Tested in CI on this version and on current Hugo — see the `compat` job.
+min_version = "0.158.0"
 
 [author]
   name = "Athanasia Monika Mowinckel"

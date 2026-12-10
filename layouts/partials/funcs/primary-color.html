@@ -1,8 +1,7 @@
-{{- /* The configured primary colour, or the named palette's. One `return` at
-       the end: Hugo rejects a second one in an else branch on 0.158, and
-       site.Data works on older releases where hugo.Data does not. */ -}}
+{{- /* The configured primary colour, or the named palette's. Exactly one
+       `return` per partial — Hugo rejects a second one. */ -}}
 {{- $colour := site.Params.aesthetics.primary -}}
 {{- if not $colour -}}
-  {{- $colour = index site.Data.colors (site.Params.aesthetics.design | default "icicle") -}}
+  {{- $colour = index hugo.Data.colors (site.Params.aesthetics.design | default "icicle") -}}
 {{- end -}}
 {{- return $colour -}}

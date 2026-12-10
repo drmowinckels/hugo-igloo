@@ -2,7 +2,7 @@
 {{ with .Site.Params.aesthetics.primary }}
     $primary: {{.}};    
 {{ else }}
-    $primary: {{ index .Site.Data.colors (.Site.Params.aesthetics.design | default "icicle" ) }};    
+    $primary: {{ index hugo.Data.colors (.Site.Params.aesthetics.design | default "icicle" ) }};    
 {{ end }}
 
 {{ with .Site.Params.aesthetics.secondary }}

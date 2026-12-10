@@ -1,31 +1,92 @@
-# Hugo Igloo
+# Igloo
 
-![Igloo logo](static/images/theme.png)
+A Hugo theme for personal sites, built around geometric image previews and a
+palette that derives itself from a single colour.
 
-This is a template for creating a website theme for the [Hugo](https://gohugo.io/) static site generator.
+![Igloo](images/screenshot.png)
 
-![Alt text](images/landing.png)
-![Alt text](images/blog.png)
+**[Live demo](https://drmowinckels.io/hugo-igloo/)**
 
-## Getting Started
+- **Accessible by default.** 100 on Lighthouse accessibility across the example
+  site, in both colour schemes and all fourteen palettes. Colour pairs are
+  computed from measured contrast, so no palette can produce unreadable text.
+- **Dark mode** that follows the system and a toggle that remembers a choice,
+  applied before first paint so the page never flashes the wrong scheme.
+- **One colour in, a whole palette out.** Every colour is a `--ig-*` custom
+  property derived from `aesthetics.primary`, or one of fourteen named presets.
+- **Six image shapes** — square, circle, bevel, rabbet, hexagon, octagon.
+- **Section types** for blogs, grids, sliders and timelines, composable on the
+  home page.
+- **Syntax highlighting, maths and diagrams** — Chroma at build time, KaTeX and
+  Mermaid loaded only on pages that use them.
+- **Multilingual**, with translations for English, Norwegian, German, Spanish,
+  French and Portuguese.
+- No build step for you: no npm, no bundler. Hugo extended is the only
+  requirement.
 
-To get started, clone this repository and modify the files in the `layouts` and `static` directories to create your own custom theme.
+## Install
 
-### Your own favicon
+Pick one. Hugo Modules is the least painful to update.
 
-Having an icon sumbolising your webpage is an important factor for modern websites.
-To add yout own, use the [realfavicongenerator](https://realfavicongenerator.net/)
-to generate icons. Download your icon bundle,
-and place replace `static/favicon/` with the extracted folder.
+**Hugo Modules**
+
+```bash
+hugo mod init github.com/you/your-site
+hugo mod get github.com/drmowinckels/hugo-igloo
+```
+
+```toml
+# hugo.toml
+[module]
+  [[module.imports]]
+    path = "github.com/drmowinckels/hugo-igloo"
+```
+
+**Git submodule**
+
+```bash
+git submodule add https://github.com/drmowinckels/hugo-igloo.git themes/hugo-igloo
+```
+
+```toml
+# hugo.toml
+theme = "hugo-igloo"
+```
+
+**Download** the repository into `themes/hugo-igloo/` and set `theme` the same
+way.
+
+## Quick start
+
+The fastest route is to copy the example site and edit it:
+
+```bash
+cp -r themes/hugo-igloo/exampleSite/* .
+hugo server
+```
+
+A minimum configuration of your own:
+
+```toml
+theme = "hugo-igloo"
+
+[markup.highlight]
+  noClasses = false            # required, see Syntax highlighting below
+
+[params.aesthetics]
+  primary = "#0c8bac"          # or: design = "mint"
+  logo    = "logo.png"         # in assets/
+  favicon = "favicon.png"      # in assets/
+```
+
+Everything else has a default. The sections below cover the rest.
 
 ## Hugo version
 
-Requires Hugo **extended** 0.154.5 or newer. CI builds the example site on
-that version and on current Hugo on every change, so the floor is tested
-rather than asserted. Building on 0.154.5 means the theme uses a few APIs
-that current Hugo marks deprecated (`site.Data`, `site.Languages`,
-`.Language.LanguageName`); they still work, and the warnings are the price of
-not stranding sites on older Hugo.
+Requires Hugo **extended** 0.158.0 or newer. CI builds the example site on
+that exact version and on the latest release on every change, and fails if
+the build emits a single deprecation warning — so the floor is tested, not
+asserted, and the theme will not break when Hugo removes an API it relies on.
 
 ## Required site configuration
 
@@ -187,14 +248,106 @@ component the theme does not already use:
    `{{ page.Store.Set "uikit-<name>" true }}` in your template and add the name
    to the list in `layouts/partials/footer.html`.
 
-## Usage
+## Configuration reference
 
-To use your custom theme with Hugo, copy the theme directory to the `themes` directory of your Hugo site. Then, set the `theme` parameter in your site's configuration file to the name of your custom theme.
+Every parameter the theme reads. Anything not listed here is not read.
+
+### `[params.aesthetics]`
+
+| Key | Default | What it does |
+|---|---|---|
+| `primary` | — | The one colour everything else derives from. Overrides `design`. |
+| `design` | `icicle` | A named palette from `data/colors.yaml`: ash, barbie, dune, icicle, mint, moss, paper, plum, poppy, pumpkin, teal, violet, vlad, water. |
+| `secondary` | derived | Used for inline code. Derived from `primary` if unset. |
+| `emphasis` | derived | Fill for cards and timeline entries. Derived from `primary` if unset. |
+| `logo` | — | Path in `assets/`. Used in the navbar, the home hero and as the fallback page image. |
+| `favicon` | `favicon.png` | Path in `assets/`. SVG is passed through; raster is resized. |
+| `thumbShape` | `square` | `square`, `circle`, `bevel`, `rabbet`, `hexagon` or `octagon`. |
+| `customSass` | — | List of SCSS files in `assets/`, concatenated before the theme's own. Set UIkit variables here. |
+| `presetPreview` | `false` | Emit every palette as a `[data-preset]` block so the slider swatches can repaint the page. Adds ~4KB gzipped. |
+
+### `[params]`
+
+| Key | Default | What it does |
+|---|---|---|
+| `author` / `name` | site title | Footer copyright, citation block, OG author. |
+| `subtitle` | — | Home hero strapline and the fallback meta description. |
+| `dateFormat` | `Jan 02, 2006` | Go time layout used everywhere a date is shown. |
+| `showRSSButton` | `false` | RSS link in the footer. |
+| `clicky` | — | Clicky site id. No script is emitted unless set. |
+| `footerSection.content` | — | Markdown shown in the footer. |
+
+### Analytics, comments, social
+
+```toml
+[params.analytics.plausible]
+  domain = "example.com"
+  # src  = "https://plausible.io/js/script.js"   # self-hosted override
+
+[params.giscus]        # repo is the switch; see Comments above
+  repo = "you/your-repo"
+  repo_id = "..."
+  category = "Comments"
+  category_id = "..."
+  # theme = "light"    # omit to use the theme's generated giscus palette
+
+[[params.social]]      # footer icons; page front matter uses `link` not `url`
+  url       = "https://github.com/you"
+  icon      = "github"
+  icon_pack = "fab"    # omit for a UIkit icon
+  text      = "GitHub" # the accessible name
+```
+
+Icons available with `icon_pack`: `mastodon`, `github`, `linkedin`,
+`stack-overflow`, `orcid`, `researchgate`, `creative-commons`,
+`creative-commons-by`, `creative-commons-sa`, `copyright`, `sun`, `moon`.
+Anything else warns at build time and falls back to a UIkit icon.
+
+### Page front matter
+
+| Key | What it does |
+|---|---|
+| `image` | Lead image, card thumbnail and OG image. A page resource, or a URL. |
+| `image_alt` | Alt text for it. Without this the image is treated as decorative. |
+| `subtitle` | Standfirst under the title. |
+| `summary` | Lead paragraph. Falls back to Hugo's generated summary in listings. |
+| `description` / `seo` | Meta and OG description. `seo` wins. |
+| `author` | Overrides the site author for this page. |
+| `doi` | Adds a DOI to the citation block. |
+| `toc` | `false` to suppress the contents rail. Default on. |
+| `social_media` | List of `{link, icon, icon_pack, text}` shown beside the lead image. |
+| `redirect` | With `type: redirect`, forwards to this URL. |
+| `color` | Slider cards only: the swatch colour. |
+| `preset` | Slider cards only: which palette the swatch previews. |
+
+Maths needs no flag — KaTeX loads on any page whose source contains it.
+
+### Section front matter (`_index.md`)
+
+| Key | What it does |
+|---|---|
+| `home` | `true` puts this section on the home page. The partial comes from the section's `type`. |
+| `home_title` | `false` suppresses the section wordmark on the home page. |
+| `n_posts` | How many entries the home page shows. |
+| `related` | `true` adds the related-posts rail to each page in the section. |
+| `citation` | `false` removes the citation block. Default on. |
+| `comments` | `false` removes comments. Default on. |
+| `data` | Timeline sections: a JSON file of entries, as a page resource. |
+| `height.image` / `height.slider` | Slider sections: pixel heights. |
 
 ## Contributing
 
-If you find a bug or have a feature request, please open an issue on the [GitHub repository](https://github.com/drmowinckels/hugo-igloo). Pull requests are also welcome!
+Bug reports and pull requests are welcome — see
+[CONTRIBUTING.md](CONTRIBUTING.md) for how to run the example site and what CI
+checks. [CHANGELOG.md](CHANGELOG.md) records what changed between releases.
+
+## Credits
+
+Fonts [Outfit](https://fonts.google.com/specimen/Outfit) and
+[Newsreader](https://fonts.google.com/specimen/Newsreader), both SIL Open Font
+License, vendored into the theme. Layout components from
+[UIkit](https://getuikit.com/) (MIT), imported component by component.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE.md).
