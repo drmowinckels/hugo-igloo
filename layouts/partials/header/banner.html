@@ -9,8 +9,8 @@
             {{ end }}
             <div class="uk-animation-toggle" tabindex="0">
                 <img class="uk-animation-stroke home-logo" src="{{ $logo.RelPermalink }}"
-                    width="{{ $logo.Width }}" height="{{ $logo.Height }}" alt=""
-                    fetchpriority="high" uk-svg="stroke-animation: true">
+                    {{ if ne $logo.MediaType.SubType "svg" }}width="{{ $logo.Width }}" height="{{ $logo.Height }}"{{ end }}
+                    alt="" fetchpriority="high" uk-svg="stroke-animation: true">
             </div>
             {{ end }}
             <h1>{{ site.Title | markdownify }}</h1>
@@ -26,7 +26,7 @@
                 <h1 class="banner-wordmark">{{ .Title | markdownify }}</h1>
             {{ else }}
                 {{ $label := .Title }}
-                {{ with site.GetPage "section" .Section }}{{ $label = .Title }}{{ end }}
+                {{ if .Section }}{{ with site.GetPage "section" .Section }}{{ $label = .Title }}{{ end }}{{ end }}
                 <p class="banner-wordmark" aria-hidden="true">{{ $label }}</p>
             {{ end }}
         </div>

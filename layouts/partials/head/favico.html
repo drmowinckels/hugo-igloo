@@ -1,9 +1,14 @@
 {{- $favicon := resources.Get (site.Params.aesthetics.favicon | default "favicon.png") -}}
+{{- /* Resize only works on a raster favicon; an SVG is emitted as-is. */ -}}
 {{- with $favicon -}}
-  {{- $ico := (.Resize "32x").Content | resources.FromString "favicon.ico" -}}
+{{- if eq .MediaType.SubType "svg" -}}
+  <link rel="icon" href="{{ .RelPermalink }}" type="image/svg+xml">
+{{- else -}}
+  {{- $ico := (.Fill "32x32").Content | resources.FromString "favicon.ico" -}}
   <link rel="icon" href="{{ $ico.RelPermalink }}" sizes="32x32">
-  <link rel="icon" href="{{ (.Resize "192x webp").RelPermalink }}" sizes="192x192" type="image/webp">
-  <link rel="apple-touch-icon" href="{{ (.Resize "180x").RelPermalink }}">
-  <meta name="msapplication-TileImage" content="{{ (.Resize "144x").RelPermalink }}">
+  <link rel="icon" href="{{ (.Fill "192x192 webp").RelPermalink }}" sizes="192x192" type="image/webp">
+  <link rel="apple-touch-icon" href="{{ (.Fill "180x180").RelPermalink }}">
+  <meta name="msapplication-TileImage" content="{{ (.Fill "144x144").RelPermalink }}">
+{{- end -}}
 {{- end }}
 <meta name="msapplication-TileColor" content="{{ partial "funcs/primary-color.html" . }}">

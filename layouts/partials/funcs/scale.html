@@ -1,0 +1,7 @@
+{{- /* Scales an image to a height, leaving SVGs untouched since they cannot
+       be processed. Expects a dict: `img` and `h`. */ -}}
+{{- $img := .img -}}
+{{- if ne $img.MediaType.SubType "svg" -}}
+  {{- $img = $img.Resize (printf "x%v webp q85" .h) -}}
+{{- end -}}
+{{- return $img -}}

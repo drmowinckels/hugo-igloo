@@ -17,11 +17,14 @@
 // 1. Fonts and UIkit variables
 // -------------------------------------------------------------------------
 
-$heading-font: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-$body-font: 'Newsreader', Georgia, 'Times New Roman', serif;
-$base-heading-font-family: $heading-font;
-$base-body-font-family: $body-font;
-$global-font-family: $body-font;
+// !default so a consumer's customSass, which is concatenated first, keeps
+// control of typography. The tokens below read the UIkit variables rather
+// than these, so overriding either spelling works.
+$heading-font: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif !default;
+$body-font: 'Newsreader', Georgia, 'Times New Roman', serif !default;
+$base-heading-font-family: $heading-font !default;
+$base-body-font-family: $body-font !default;
+$global-font-family: $base-body-font-family !default;
 
 // Light palette, derived from the configured $primary. mix() against black or
 // white is used rather than darken()/lighten() so that pale primaries (ash,
@@ -289,8 +292,8 @@ $navbar-background: $ig-light-surface;
 
 :root {
   @include ig-light-tokens($primary, $secondary, $emphasis);
-  --ig-font-heading: #{$heading-font};
-  --ig-font-body: #{$body-font};
+  --ig-font-heading: #{$base-heading-font-family};
+  --ig-font-body: #{$base-body-font-family};
 }
 
 @media (prefers-color-scheme: dark) {
@@ -303,6 +306,13 @@ $navbar-background: $ig-light-surface;
 // comes from data/colors.yaml via igloo-presets.scss.
 @if variable-exists(ig-presets) {
   @each $ig-name, $ig-colour in $ig-presets {
+    // The claim that no preset can produce an unreadable fill is only worth
+    // making if the build checks it. ig-fill gives up after eight rounds of
+    // darkening, so this catches a palette it could not rescue.
+    @if ig-contrast(ig-fill($ig-colour), ig-on(ig-fill($ig-colour))) < 4.5 {
+      @error "preset #{$ig-name}: fill/text contrast is only #{ig-contrast(ig-fill($ig-colour), ig-on(ig-fill($ig-colour)))}:1";
+    }
+
     :root[data-preset="#{$ig-name}"] { @include ig-light-tokens($ig-colour); }
 
     @media (prefers-color-scheme: dark) {

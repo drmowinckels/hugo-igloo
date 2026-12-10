@@ -1,10 +1,14 @@
-{{ page.Store.Set "preset-switcher" true }}
-{{- $preset := .Params.preset | default .File.ContentBaseName -}}
+{{- /* The switcher only works when the preset palettes are in the CSS, which
+       aesthetics.presetPreview controls. Without that guard a default site
+       renders a row of buttons that do nothing. */ -}}
+{{- $preview := site.Params.aesthetics.presetPreview -}}
+{{- $preset := "" -}}
+{{- if $preview }}{{ page.Store.Set "preset-switcher" true }}{{ with .File }}{{ $preset = $.Params.preset | default .ContentBaseName }}{{ else }}{{ $preset = $.Params.preset }}{{ end }}{{ end -}}
 <div class="uk-card uk-card-default colour-card uk-grid-collapse uk-child-width-1-2@s uk-margin uk-flex uk-flex-center uk-flex-middle" uk-grid
     {{ with .Params.color }}style="--colour-card-accent: {{ . }};"{{ end }}>
     <div class="uk-flex-last@s uk-card-media-right uk-cover-container">
         {{ with .Resources.Get .Params.image }}
-        {{ $resized := .Resize "x660 webp q85" }}
+        {{ $resized := partial "funcs/scale.html" (dict "img" . "h" 660) }}
         <img src="{{ $resized.RelPermalink }}" alt="" uk-cover>
         {{ end }}
         <canvas height="330" aria-hidden="true"></canvas>
@@ -13,12 +17,14 @@
         <div class="uk-card-body">
             <h2 class="uk-card-title uk-heading-bullet">{{ .Title | markdownify }}</h2>
             {{ with .Summary }}<p>{{ . | plainify | truncate 180 }}</p>{{ end }}
+            {{- with $preset }}
             {{- /* Repaints the page in this palette by setting data-preset on
                    <html>; no navigation, no separate build. */ -}}
             <button type="button" class="uk-button uk-button-primary preset-button"
-                data-set-preset="{{ $preset }}" aria-pressed="false">
+                data-set-preset="{{ . }}" aria-pressed="false">
                 {{ i18n "preview_palette" }}
             </button>
+            {{- end }}
         </div>
     </div>
 </div>

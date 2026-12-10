@@ -1,0 +1,7 @@
+{{- /* Fills an image to the thumbnail box. SVGs cannot be processed at all,
+       so they are returned untouched rather than crashing the build. Expects
+       an image resource. */ -}}
+{{- if eq .MediaType.SubType "svg" -}}
+  {{- return . -}}
+{{- end -}}
+{{- return (.Fill "250x289 Center webp q85") -}}

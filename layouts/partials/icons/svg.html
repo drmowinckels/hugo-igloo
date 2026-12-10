@@ -24,5 +24,6 @@
 {{- else if eq $icon "moon" -}}
 <svg class="icon-svg" viewBox="0 0 512 512" aria-hidden="true"><path d="M223.5 32C100 32 0 132.3 0 256s100 224 223.5 224c60.6 0 115.5-24.2 155.8-63.4 5-4.9 6.3-12.5 3.1-18.7s-10.1-9.7-17-8.5c-13.4 2.3-27.2 3.5-41.3 3.5-108.2 0-196-87.9-196-196 0-50.6 19.2-96.8 50.7-131.6 4.7-5.2 5.9-12.6 3-19s-9.6-10.3-16.5-10.1c-.5 0-1 0-1.5 0z"/></svg>
 {{- else -}}
+{{- warnf "hugo-igloo: no inline SVG named %q. icon_pack means this theme's SVG set, not Font Awesome; falling back to a UIkit icon, which may not exist." $icon -}}
 <span uk-icon="{{ $icon }}"></span>
 {{- end -}}

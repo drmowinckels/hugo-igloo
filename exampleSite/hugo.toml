@@ -58,9 +58,7 @@ defaultContentLanguageInSubdir = false
     dateFormat     = "Jan 2, 2006"
 
     [params.footerSection]
-        title   = "Footer Title"
         content = "This is the content for the custom footer section."
-        height  = "20%"
 
     [params.aesthetics]
         favicon = "favicon.png"      # Path to favicon file from the assets/ directory

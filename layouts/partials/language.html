@@ -1,5 +1,10 @@
-{{ $translations := .AllTranslations }}
-{{ if and (gt (len hugo.Sites) 1) $translations }}
+{{- /* .AllTranslations always includes the current page, so testing it tells
+       you nothing. Offer this page's translations when it has any, and fall
+       back to each language's home page when it does not — otherwise an
+       untranslated page is a dead end with no way to switch language. */ -}}
+{{ $targets := .AllTranslations }}
+{{ if not .Translations }}{{ $targets = site.Home.AllTranslations }}{{ end }}
+{{ if gt (len hugo.Sites) 1 }}
 <nav class="uk-inline" aria-label="{{ i18n "language" | default "Language" }}">
     <button class="uk-button uk-button-default" type="button" aria-haspopup="true">
         {{ or site.Language.Label site.Language.Lang }}
@@ -7,7 +12,7 @@
     </button>
     <div uk-dropdown="mode: click">
         <ul class="uk-nav uk-dropdown-nav">
-            {{ range $translations }}
+            {{ range $targets }}
                 <li {{ if eq .Language.Lang site.Language.Lang }}class="uk-active"{{ end }}>
                     <a href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}">
                         {{ or .Language.Label .Language.Lang }}

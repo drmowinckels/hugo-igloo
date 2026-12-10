@@ -1,5 +1,6 @@
-{{- /* Embeds a Mastodon post. The iframe is same-origin-sandboxed and needs a
-       title to be reachable by a screen reader. */ -}}
+{{- /* Embeds a Mastodon post. The framed document is cross-origin, so
+       allow-same-origin grants the embed its own origin, not this page's.
+       The iframe needs a title to be reachable by a screen reader. */ -}}
 {{- $toot := .Get "toot" -}}
 {{- $user := .Get "user" -}}
 {{- $server := .Get "server" -}}

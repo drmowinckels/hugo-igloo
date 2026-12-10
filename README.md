@@ -157,6 +157,15 @@ with `design = "<name>"`, so a preview is not an approximation.
 Leave `presetPreview` off for a real site — it is about 4KB gzipped of
 palettes you will not use.
 
+## Content Security Policy
+
+The theme uses two inline `<script>` blocks — the colour-scheme preference in
+`<head>` and the palette switcher — plus an inline `onload` on the KaTeX tag.
+Under a strict CSP they are blocked silently: the page paints in the system
+scheme, the toggle does nothing and maths never typesets. A site serving a CSP
+needs hashes or a nonce for those three, and `cdn.jsdelivr.net` in
+`script-src`/`style-src` if it uses maths or diagrams.
+
 ## Adding UIkit components
 
 `assets/igloo-site.scss` imports UIkit component by component rather than the

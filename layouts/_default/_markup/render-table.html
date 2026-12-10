@@ -1,7 +1,9 @@
 <table class="uk-table uk-table-responsive uk-table-divider
   {{- range $k, $v := .Attributes }}
     {{- if $v }}
-      {{- printf " %s=%q" $k $v | safeHTMLAttr }}
+      {{- /* htmlEscape first: %q is Go quoting, where a " becomes \" — which
+             HTML does not treat as an escape, so the attribute would end early. */ -}}
+      {{- printf " %s=%q" $k ($v | htmlEscape) | safeHTMLAttr }}
     {{- end }}
   {{- end }}">
   <thead>

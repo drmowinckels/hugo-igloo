@@ -22,7 +22,8 @@
         {{ end }}
       {{ end }}
       {{ with $img.Get "image" }}
-        {{ $processed := .Process "fit 400x400" }}
+        {{ $processed := . }}
+        {{ if ne .MediaType.SubType "svg" }}{{ $processed = .Process "fit 400x400" }}{{ end }}
         {{ with $processed }}
         <div class="timeline-img"
             style="background-image: url('{{ .RelPermalink }}');"

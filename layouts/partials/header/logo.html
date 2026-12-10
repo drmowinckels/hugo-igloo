@@ -2,8 +2,9 @@
   {{- with resources.Get . -}}
     <a class="uk-navbar-item uk-logo" href="{{ site.Home.RelPermalink }}"
        aria-label="{{ site.Title }}">
+        {{- /* An SVG logo has no intrinsic .Width/.Height. */ -}}
         <img src="{{ .RelPermalink }}" width="40"
-             height="{{ math.Round (mul 40 (div (float .Height) .Width)) }}" alt="">
+             {{ if ne .MediaType.SubType "svg" }}height="{{ math.Round (mul 40 (div (float .Height) .Width)) }}"{{ end }} alt="">
     </a>
   {{- end -}}
 {{- end -}}

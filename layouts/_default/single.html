@@ -34,7 +34,9 @@
     </div>
 </article>
 
-{{- $section := site.GetPage "section" .Section -}}
+{{- /* An empty .Section resolves to the home page, not nil, which would make
+       the home page's front matter govern every root-level page. */ -}}
+{{- $section := cond (eq .Section "") nil (site.GetPage "section" .Section) -}}
 
 {{ partial "pagination.html" . }}
 

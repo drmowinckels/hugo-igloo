@@ -4,11 +4,15 @@
 {{- with $img -}}
   {{- $w := 600 -}}
   {{- $resized := . -}}
-  {{- if and (gt .Width $w) (ne .MediaType.SubType "svg") -}}
-    {{- $resized = .Resize (printf "%dx webp q85" $w) -}}
+  {{- /* An SVG has no .Width/.Height and cannot be resized. Go's `and`
+         evaluates both arguments, so the media type has to be checked in its
+         own condition, before .Width is ever read. */ -}}
+  {{- $raster := ne .MediaType.SubType "svg" -}}
+  {{- if $raster -}}
+    {{- if gt .Width $w }}{{ $resized = .Resize (printf "%dx webp q85" $w) }}{{ end -}}
   {{- end -}}
   <img src="{{ $resized.RelPermalink }}"
-       width="{{ $resized.Width }}" height="{{ $resized.Height }}"
+       {{ if $raster }}width="{{ $resized.Width }}" height="{{ $resized.Height }}"{{ end }}
        alt="{{ $.Params.image_alt | default "" }}"
        class="uk-border-rounded article-image"
        {{ if $.Params.image_alt }}{{ else }}aria-hidden="true"{{ end }}

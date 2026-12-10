@@ -1,6 +1,9 @@
 {{- /* Flips the whole page between the palettes in data/colors.yaml by
-       setting data-preset on <html>. The cards are links to their own page,
-       so this only enhances them; without JavaScript they still work. */ -}}
+       setting data-preset on <html>. Emitted only when
+       aesthetics.presetPreview is on, because the [data-preset] palettes it
+       relies on are only in the CSS then. The swatches are buttons, so
+       without JavaScript they do nothing — this is a demo affordance for the
+       theme gallery, not site navigation. */ -}}
 <script>
 (() => {
   const root = document.documentElement;

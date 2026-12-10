@@ -47,8 +47,11 @@
 {{- end }}
 
 {{ if .Store.Get "hasMermaid" }}
+  {{- /* Pinned exactly, not to @11: a floating major means the next visitor
+         runs whatever was published last, as a module in this page's
+         origin. */ -}}
   <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
     const dark = matchMedia('(prefers-color-scheme: dark)').matches
       && document.documentElement.dataset.theme !== 'light'
       || document.documentElement.dataset.theme === 'dark';

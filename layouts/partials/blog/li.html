@@ -1,7 +1,7 @@
 <article class="card-post" data-tags="{{ range .Params.tags }}{{ . | urlize }} {{ end }}">
     {{ $image := partial "funcs/get_image.html" . }}
     {{ with $image }}
-    {{ $filled := .Fill "250x289 Center webp q85" }}
+    {{ $filled := partial "funcs/thumb.html" . }}
     <div class="image image-shape uk-position-z-index" aria-hidden="true">
         <div class="border {{ site.Params.aesthetics.thumbShape }}">
             <div class="shape {{ site.Params.aesthetics.thumbShape }}"

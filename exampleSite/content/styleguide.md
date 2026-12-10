@@ -107,3 +107,12 @@ def extent(series, window=12):
 ## Quote
 
 > Pull quotes sit at a larger size, in italic, with a coloured rule.
+
+## Image shapes
+
+`aesthetics.thumbShape` takes any of these. Only the configured one appears on
+real cards, so they are all shown here to keep the clip-paths from rotting.
+
+<div class="uk-flex uk-flex-wrap" style="gap:1rem">
+{{< shapes >}}
+</div>

@@ -1,7 +1,9 @@
-{{ $menuLen :=  len .Site.Menus.main }}
-{{ $menuSplit := div $menuLen 2 }}
-{{ $menuLen :=  sub $menuLen 1 }}
-<!-- Navbar -->
+{{- $items := site.Menus.main -}}
+{{- /* The menu is split either side of the logo. Doing that with index
+       arithmetic left tags unbalanced for a one-item menu, so the two halves
+       are sliced instead. */ -}}
+{{- $half := div (len $items) 2 -}}
+
 <div id="smallnav" uk-offcanvas="flip: true" class="uk-offcanvas">
     <div class="uk-offcanvas-bar">
         <button class="uk-offcanvas-close" type="button" uk-close
@@ -9,30 +11,11 @@
         {{ partial "header/logo.html" . }}
         {{ partial "header/theme-toggle.html" . }}
         <ul class="uk-nav">
-            {{ range $i, $el := .Site.Menus.main  }}
-                <li>
-                    <a href="{{ $el.URL | relLangURL }}">
-                        {{ $el.Name }}
-                        {{ if $el.HasChildren }}
-                            <span uk-icon="chevron-down" aria-hidden="true"></span>
-                        {{ end }}
-                    </a>
-                    {{ if $el.HasChildren }}
-                        <div class="uk-navbar-dropdown">
-                            <ul class="uk-nav uk-navbar-dropdown-nav">
-                                {{ range $el.Children }}
-                                    <li><a href="{{ .URL | relLangURL }}">
-                                        {{ .Name }}
-                                    </a></li>
-                                {{ end }}
-                            </ul>
-                        </div>                            
-                    {{ end }}
-                </li>
-            {{ end }}
+            {{- range $items }}{{ partial "header/menu-item.html" . }}{{ end }}
         </ul>
     </div>
 </div>
+
 <nav class="uk-navbar-container uk-navbar-left uk-hidden@s" aria-label="{{ i18n "main_menu" }}">
     <button class="uk-navbar-toggle" type="button" uk-toggle="target: #smallnav"
         uk-navbar-toggle-icon aria-label="{{ i18n "main_menu" }}"></button>
@@ -40,43 +23,24 @@
 </nav>
 
 <div class="uk-visible@s" uk-sticky="sel-target: .uk-navbar-container; cls-active: uk-navbar-sticky">
-    <nav class="uk-navbar-container" aria-label="{{ i18n "main_menu" }}">   
-        <div uk-navbar>     
+    <nav class="uk-navbar-container" aria-label="{{ i18n "main_menu" }}">
+        <div uk-navbar>
             <div class="uk-navbar-center">
-                {{ range $i, $el := .Site.Menus.main  }}
-                    {{ if  eq $i 0 }}
-                        <div class="uk-navbar-center-left">
-                            <ul class="uk-navbar-nav">
-                    {{ end }}
-                    {{ if eq $i $menuSplit }}
-                        {{ partial "header/logo.html" . }}
-                        <div class="uk-navbar-center-right">
-                            <ul class="uk-navbar-nav"> 
-                    {{ end }}
-                    <li>
-                        <a href="{{ $el.URL | relLangURL }}">
-                            {{ $el.Name }}
-                            {{ if $el.HasChildren }}
-                            <span uk-icon="chevron-down" aria-hidden="true"></span>
-                            {{ end }}
-                        </a>
-                        {{ if $el.HasChildren }}
-                            <div class="uk-navbar-dropdown">
-                                <ul class="uk-nav uk-navbar-dropdown-nav">
-                                    {{ range $el.Children }}
-                                        <li><a href="{{ .URL | relLangURL }}">
-                                            {{ .Name }}
-                                        </a></li>
-                                    {{ end }}
-                                </ul>
-                            </div>                            
-                        {{ end }}
-                    </li>
-                    {{ if or (eq $i (sub $menuSplit 1)) (eq $i $menuLen ) }}
-                            </ul>
-                        </div>
-                    {{ end }}
-                {{ end }}
+                {{- with first $half $items }}
+                <div class="uk-navbar-center-left">
+                    <ul class="uk-navbar-nav">
+                        {{- range . }}{{ partial "header/menu-item.html" . }}{{ end }}
+                    </ul>
+                </div>
+                {{- end }}
+                {{ partial "header/logo.html" . }}
+                {{- with after $half $items }}
+                <div class="uk-navbar-center-right">
+                    <ul class="uk-navbar-nav">
+                        {{- range . }}{{ partial "header/menu-item.html" . }}{{ end }}
+                    </ul>
+                </div>
+                {{- end }}
             </div>
             <div class="uk-navbar-right">
                 {{ partial "header/theme-toggle.html" . }}
