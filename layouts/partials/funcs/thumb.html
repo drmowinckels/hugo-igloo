@@ -1,7 +1,8 @@
 {{- /* Fills an image to the thumbnail box. SVGs cannot be processed at all,
-       so they are returned untouched rather than crashing the build. Expects
-       an image resource. */ -}}
-{{- if eq .MediaType.SubType "svg" -}}
-  {{- return . -}}
+       so they pass through untouched. One `return` only: Hugo rejects a
+       second one in the same partial. Expects an image resource. */ -}}
+{{- $img := . -}}
+{{- if ne $img.MediaType.SubType "svg" -}}
+  {{- $img = $img.Fill "250x289 Center webp q85" -}}
 {{- end -}}
-{{- return (.Fill "250x289 Center webp q85") -}}
+{{- return $img -}}
