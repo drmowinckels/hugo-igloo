@@ -23,6 +23,17 @@ jobs:
         hugo-version: '0.158.0'
         extended: true
 
+    # Hugo re-encodes every processed image from scratch without this, which
+    # dominates the run: the theme converts thumbnails, hero images, slider
+    # art and favicons to WebP. The later verification builds reuse the same
+    # cache, so only a cold run pays for it.
+    - name: Cache processed images
+      uses: actions/cache@v4
+      with:
+        path: exampleSite/resources
+        key: hugo-resources-${{ hashFiles('exampleSite/content/**', 'assets/**', 'data/**') }}
+        restore-keys: hugo-resources-
+
     - name: Extract GitHub Pages link
       run: |
         repo="${{ github.repository }}"
