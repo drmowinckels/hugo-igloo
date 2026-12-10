@@ -7,6 +7,7 @@
         <button class="uk-offcanvas-close" type="button" uk-close
             aria-label="{{ i18n "close" }}"></button>
         {{ partial "header/logo.html" . }}
+        {{ partial "header/theme-toggle.html" . }}
         <ul class="uk-nav">
             {{ range $i, $el := .Site.Menus.main  }}
                 <li>
@@ -35,6 +36,7 @@
 <nav class="uk-navbar-container uk-navbar-left uk-hidden@s" aria-label="{{ i18n "main_menu" }}">
     <button class="uk-navbar-toggle" type="button" uk-toggle="target: #smallnav"
         uk-navbar-toggle-icon aria-label="{{ i18n "main_menu" }}"></button>
+    {{ partial "header/theme-toggle.html" . }}
 </nav>
 
 <div class="uk-visible@s" uk-sticky="sel-target: .uk-navbar-container; cls-active: uk-navbar-sticky">
@@ -75,6 +77,9 @@
                         </div>
                     {{ end }}
                 {{ end }}
+            </div>
+            <div class="uk-navbar-right">
+                {{ partial "header/theme-toggle.html" . }}
             </div>
         </div>
     </nav>

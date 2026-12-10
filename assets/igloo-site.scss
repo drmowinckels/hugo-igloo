@@ -478,6 +478,48 @@ hr, .uk-hr { border-top-color: var(--ig-border); }
 }
 
 // -------------------------------------------------------------------------
+// Colour scheme toggle
+//
+// Shows the scheme you would switch *to*: a moon while light, a sun while
+// dark. Which one is visible follows the same two selectors as the tokens,
+// so an explicit choice and the system preference agree.
+// -------------------------------------------------------------------------
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 .75rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--ig-text);
+
+  &:hover, &:focus-visible { color: var(--ig-link); }
+
+  .icon-svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}
+
+.theme-toggle-icon { display: inline-flex; }
+.theme-toggle-light { display: none; }
+
+@mixin ig-dark-toggle {
+  .theme-toggle-dark { display: none; }
+  .theme-toggle-light { display: inline-flex; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include ig-dark-toggle; }
+}
+
+:root[data-theme="dark"] { @include ig-dark-toggle; }
+
+// -------------------------------------------------------------------------
 // Post metadata
 //
 // Facts on their own line, tags on the next. The old single flex row put the

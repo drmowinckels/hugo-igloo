@@ -122,8 +122,14 @@ Every colour in the theme comes from a `--ig-*` custom property defined in
 so new components inherit it for free as long as they are written against the
 tokens rather than against raw colours.
 
-Dark mode follows `prefers-color-scheme`. Setting `data-theme="light"` or
-`data-theme="dark"` on `<html>` overrides it; the theme ships no toggle UI.
+Dark mode follows `prefers-color-scheme` until the visitor chooses for
+themselves with the toggle in the navbar, which sets `data-theme` on `<html>`
+and remembers the choice in `localStorage`. Clearing that key returns the
+site to following the system.
+
+The preference is applied by a small inline script that is the first thing in
+`<head>`, before the stylesheet. That placement is the point: deferring it
+would paint the page in the system scheme and then flip it.
 
 ## Previewing the colour presets
 

@@ -1,0 +1,40 @@
+{{- /* Applies the stored colour scheme before first paint. This has to be an
+       inline, render-blocking script in <head>: deferring it means the page
+       paints in the system scheme and then flips, which is worse than having
+       no toggle at all. The toggle's own behaviour is wired up here too so
+       there is only one script. */ -}}
+<script>
+(() => {
+  const root = document.documentElement;
+  const KEY = 'igloo-theme';
+  const system = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+  let stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { /* private mode */ }
+  if (stored === 'light' || stored === 'dark') root.dataset.theme = stored;
+
+  const label = () => {
+    const now = root.dataset.theme || system();
+    document.querySelectorAll('[data-theme-toggle]').forEach(b => {
+      b.setAttribute('aria-pressed', String(now === 'dark'));
+      b.setAttribute('title', b.dataset[now === 'dark' ? 'labelLight' : 'labelDark'] || '');
+      b.setAttribute('aria-label', b.getAttribute('title'));
+    });
+  };
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-theme-toggle]')) return;
+    const next = (root.dataset.theme || system()) === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem(KEY, next); } catch (e) { /* private mode */ }
+    label();
+  });
+
+  // Follow the system while the visitor has not chosen for themselves.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (!root.dataset.theme) label();
+  });
+
+  document.addEventListener('DOMContentLoaded', label);
+})();
+</script>
