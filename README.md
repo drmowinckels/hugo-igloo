@@ -18,6 +18,15 @@ To add yout own, use the [realfavicongenerator](https://realfavicongenerator.net
 to generate icons. Download your icon bundle,
 and place replace `static/favicon/` with the extracted folder.
 
+## Hugo version
+
+Requires Hugo **extended** 0.154.5 or newer. CI builds the example site on
+that version and on current Hugo on every change, so the floor is tested
+rather than asserted. Building on 0.154.5 means the theme uses a few APIs
+that current Hugo marks deprecated (`site.Data`, `site.Languages`,
+`.Language.LanguageName`); they still work, and the warnings are the price of
+not stranding sites on older Hugo.
+
 ## Required site configuration
 
 ### Syntax highlighting

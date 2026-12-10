@@ -5,10 +5,9 @@ description = "A geometric personal-site theme with shaped image previews, 14 co
 homepage = "https://github.com/drmowinckels/hugo-igloo"
 tags = ["blog", "personal", "portfolio", "responsive", "customizable"]
 features = ["blog", "dark-mode", "multilingual", "syntax-highlighting", "math", "diagrams", "comments", "taxonomies"]
-# Floor set by the newest APIs the theme uses: hugo.Data, site.Language.Label
-# and the `page` global (page.Store). Also needs .Fragments, .Store and WebP
-# image processing, all of which are older than this.
-min_version = "0.158.0"
+# Tested in CI on this version and on current Hugo, rather than inferred from
+# which APIs the templates happen to use — see the `compat` job.
+min_version = "0.154.5"
 
 [author]
   name = "Athanasia Monika Mowinckel"
