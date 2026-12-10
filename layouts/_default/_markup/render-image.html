@@ -1,18 +1,29 @@
+{{- $src := .Destination -}}
+{{- $w := 0 -}}
+{{- $h := 0 -}}
+{{- /* Resolve page-relative images so they get intrinsic dimensions. */ -}}
+{{- if not (urls.Parse $src).IsAbs -}}
+  {{- with .Page.Resources.GetMatch (strings.TrimPrefix "./" $src) -}}
+    {{- $src = .RelPermalink -}}
+    {{- /* An SVG is a ResourceType of "image" but has no .Width/.Height;
+           calling them fails the build. */ -}}
+    {{- if and (eq .ResourceType "image") (ne .MediaType.SubType "svg") -}}
+      {{- $w = .Width }}{{ $h = .Height -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- if .IsBlock -}}
 <figure class="uk-thumbnail">
-        <img src="{{ .Destination | safeURL }}" 
-        {{ if .Text }} alt="{{ .Text }}" {{ end }}>
-        {{ if .Text }}
-        <figcaption class="uk-thumbnail-caption uk-text-small uk-text-muted" aria-hidden="true">
-            {{ .Title | default .Text }}
-        </figcaption>
-        {{ end }}
-    </figure>
+    <img src="{{ $src }}" alt="{{ .Text }}"
+        {{ with $w }}width="{{ . }}"{{ end }} {{ with $h }}height="{{ . }}"{{ end }}
+        loading="lazy" decoding="async">
+    {{- with (.Title | default .Text) }}
+    <figcaption class="uk-thumbnail-caption uk-text-small uk-text-muted">{{ . }}</figcaption>
+    {{- end }}
+</figure>
 {{- else -}}
-    <img class="uk-thumbnail" src="{{ .Destination | safeURL }}"
-    {{ if .Text }}
-         alt="{{ .Text }}"
-        title="{{ .Title | default .Text }}"
-    {{ end }}
-    >
+<img class="uk-thumbnail" src="{{ $src }}" alt="{{ .Text }}"
+    {{ with .Title }}title="{{ . }}"{{ end }}
+    {{ with $w }}width="{{ . }}"{{ end }} {{ with $h }}height="{{ . }}"{{ end }}
+    loading="lazy" decoding="async">
 {{- end -}}

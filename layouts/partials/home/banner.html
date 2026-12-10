@@ -1,7 +1,7 @@
-    <div class="section banner">
-        <div class="uk-container uk-margin-left-large">
-            <a href="{{ .RelPermalink }}">
-                <h1>{{ .Title  | markdownify | safeHTML }}</h1>
-            </a>
-        </div>
+<div class="section banner">
+    <div class="uk-container uk-margin-left-large banner-top">
+        <h2 class="banner-wordmark">
+            <a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>
+        </h2>
     </div>
+</div>

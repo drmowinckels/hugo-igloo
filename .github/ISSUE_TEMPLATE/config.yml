@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question about using the theme
+    url: https://github.com/drmowinckels/hugo-igloo/discussions
+    about: Configuration help and general questions.
+  - name: Hugo documentation
+    url: https://gohugo.io/documentation/
+    about: For Hugo itself rather than this theme.

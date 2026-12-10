@@ -1,2 +1,31 @@
 404_title:  'Uffda!'
 404_description: "Enten har du funnet en feil, eller du bare finner på ting. Denne siden eksisterer ikke!"
+skip_to_content: 'Hopp til innhold'
+language: 'Språk'
+table_of_contents: 'Innholdsfortegnelse'
+cite_this: 'Siter denne siden'
+close: 'Lukk'
+back_home: 'Tilbake til forsiden'
+main_menu: 'Hovedmeny'
+previous: 'Forrige'
+next: 'Neste'
+reading_time:
+  one: "{{ . }} min lesing"
+  other: "{{ . }} min lesing"
+redirect_notice: "Hvis du ikke blir videresendt automatisk, følg denne lenken:"
+redirect_missing: "Denne siden er en videresending, men ingen destinasjon er satt."
+view_on_bluesky: "Se dette innlegget på Bluesky"
+mastodon_post_by: "Mastodon-innlegg av @{{ . }}"
+related_posts: "Relaterte innlegg"
+post_navigation: "Innleggsnavigasjon"
+previous_post: "Forrige"
+next_post: "Neste"
+comments_need_js: "Kommentarer krever JavaScript."
+rss_feed: "RSS-strøm"
+citation_attribution: "For attribusjon, siter dette arbeidet som"
+citation_bibtex: "BibTeX-oppføring"
+citation_retrieved: "Hentet fra"
+citation_updated: "Oppdatert"
+preview_palette: "Forhåndsvis denne paletten"
+switch_to_dark: "Bytt til mørk modus"
+switch_to_light: "Bytt til lys modus"

@@ -1,12 +1,14 @@
-<a href="{{ .link }}" 
-    target="_blank" 
-    class="uk-icon-button" 
-    {{ with .text }} aria-label="{{ . }}" {{end}}
-    {{ if isset . "icon_pack" }}
-        >
-        <i class="{{.icon_pack}} fa-{{.icon}}"></i>
-    {{ else }}
-        uk-icon="{{ .icon }}" 
-        >
-    {{end}}
+{{- /* One social link. Accepts `link` or `url` for the href — the site-level
+       [[params.social]] entries use `url`, page-level social_media uses
+       `link`. `text` becomes the accessible name. */ -}}
+{{- $href := or .link .url -}}
+{{- with $href -}}
+<a href="{{ . }}"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="uk-icon-button"
+    aria-label="{{ $.text | default ($.icon | humanize) }}"
+    {{ if not (isset $ "icon_pack") }}uk-icon="{{ $.icon }}"{{ end }}>
+    {{ if isset $ "icon_pack" }}{{ partial "icons/svg.html" $.icon }}{{ end }}
 </a>
+{{- end -}}

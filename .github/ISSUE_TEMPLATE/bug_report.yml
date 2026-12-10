@@ -1,0 +1,57 @@
+name: Bug report
+description: Something renders wrong, or the build fails
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Most theme bugs come down to a Hugo version or a site config
+        difference, so the two version fields below matter more than they look.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: And what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: >
+        Ideally the smallest content file and config that shows it. If it only
+        happens on your site, a link to the repo is fine.
+      placeholder: |
+        1. A page with `image: diagram.svg`
+        2. hugo server
+        3. Build fails with ...
+    validations:
+      required: true
+  - type: input
+    id: hugo
+    attributes:
+      label: Hugo version
+      description: "`hugo version` — must be extended."
+      placeholder: hugo v0.158.0+extended darwin/arm64
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Theme version
+      description: A release tag, or the commit you are on.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant config
+      description: Your `[params.aesthetics]` and `[markup]` blocks, if any.
+      render: toml
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checked
+      options:
+        - label: "`[markup.highlight] noClasses = false` is set (if this is about code blocks)"
+        - label: I can still reproduce it with the example site

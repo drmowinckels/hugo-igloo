@@ -1,0 +1,7 @@
+{{- /* The configured primary colour, or the named palette's. Exactly one
+       `return` per partial — Hugo rejects a second one. */ -}}
+{{- $colour := site.Params.aesthetics.primary -}}
+{{- if not $colour -}}
+  {{- $colour = index hugo.Data.colors (site.Params.aesthetics.design | default "icicle") -}}
+{{- end -}}
+{{- return $colour -}}

@@ -1,28 +1,19 @@
-
-<section id="related-posts">
-    <h2>Related Posts</h2>
-    <div uk-slider="finite: true">
-        <div class="uk-position-relative uk-visible-toggle uk-light">
-            <ul class="uk-slider-items uk-child-width-1-2@s uk-child-width-1-3@m">
-                {{- range .Site.RegularPages.Related . | first 5 }}
-                <li>
-                    <div class="uk-card uk-card-default uk-card-hover">
-                        <div class="uk-card-media-top">
-                            {{ with .Params.image }}
-                            <img src="{{ . }}" alt="{{ $.Title }}">
-                            {{ end }}
-                        </div>
-                        <div class="uk-card-body">
-                            <h3 class="uk-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-                            <p>{{ .Summary | plainify }}</p>
-                        </div>
-                    </div>
-                </li>
-                {{- end }}
-            </ul>               
-            <a class="uk-position-center-left uk-position-small uk-hidden-hover" href="#" uk-slidenav-previous uk-slider-item="previous"></a>
-            <a class="uk-position-center-right uk-position-small uk-hidden-hover" href="#" uk-slidenav-next uk-slider-item="next"></a>
+{{- /* Related posts, as a horizontal timeline. Expects a page. */ -}}
+{{- $related := site.RegularPages.Related . | first 5 -}}
+{{- with $related }}
+<section class="section related-posts" aria-labelledby="related-posts-title">
+    <div class="uk-section">
+        <div class="uk-container uk-container-small">
+            <h2 id="related-posts-title" class="related-posts-title">{{ i18n "related_posts" }}</h2>
         </div>
-        <ul class="uk-slider-nav uk-dotnav uk-flex-center uk-margin"></ul>
+        <div class="timeline-horizontal" role="region" tabindex="0"
+             aria-label="{{ i18n "related_posts" }}">
+            <ol class="timeline-track">
+                {{ range . }}
+                <li>{{ partial "timeline/horiz-li.html" (partial "funcs/page2timeline.html" .) }}</li>
+                {{ end }}
+            </ol>
+        </div>
     </div>
 </section>
+{{- end }}

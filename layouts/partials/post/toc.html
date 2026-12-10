@@ -1,0 +1,9 @@
+{{- /* Rendered as a sticky rail beside the article from the medium
+       breakpoint up, and as a compact scrollable block above it below that.
+       Both are the same markup; only the CSS differs. */ -}}
+{{ if and (.Params.toc | default true) .Fragments.Headings }}
+<aside class="post-toc" aria-labelledby="post-toc-title">
+    <h2 class="post-toc-title" id="post-toc-title">{{ i18n "table_of_contents" }}</h2>
+    {{ .TableOfContents }}
+</aside>
+{{ end }}

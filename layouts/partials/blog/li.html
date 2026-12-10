@@ -1,32 +1,23 @@
-
-<div class="card-post"
-    data-tags="{{ range .Params.tags }}{{ . | urlize}} {{ end }}">
-    {{ $image := (partial "funcs/get_image.html" .) }}
+<article class="card-post" data-tags="{{ range .Params.tags }}{{ . | urlize }} {{ end }}">
+    {{ $image := partial "funcs/get_image.html" . }}
     {{ with $image }}
-    <div class="image image-shape uk-position-z-index">
-        <div class="border {{ $.Site.Params.aesthetics.thumbShape }}">
-            <div class="shape {{ $.Site.Params.aesthetics.thumbShape }}"
-                {{ $filled := $image.Fill "250x289 Center" }}
-                style="background-image: url({{ $filled.RelPermalink }});">
-            </div>
+    {{ $filled := partial "funcs/thumb.html" . }}
+    <div class="image image-shape uk-position-z-index" aria-hidden="true">
+        <div class="border {{ site.Params.aesthetics.thumbShape }}">
+            <div class="shape {{ site.Params.aesthetics.thumbShape }}"
+                style="background-image: url({{ $filled.RelPermalink }});"></div>
         </div>
     </div>
     {{ end }}
-    <div class="content uk-align-right uk-padding uk-box-shadow-large">
-        <a href="{{ .RelPermalink}}" style="text-decoration: none;">
-            <h1 class="uk-heading-line uk-text-right">
-                <span>{{ .Title  | markdownify | safeHTML }}</span>
-            </h1>
-            <div class="uk-grid">
-                {{ if ne .Params.Date "" }}
-                    <div class="uk-width-1-4 uk-text-right">
-                        {{ .Date.Format "Jan 02, 2006" }}
-                    </div>
-                {{ end }}
-                <div class="uk-width-expand">
-                    <p>{{ .Summary | markdownify | safeHTML  }}</p>
-                </div>
-            </div>
-        </a>
+    <div class="content uk-padding uk-box-shadow-large">
+        <h2 class="uk-heading-line uk-text-right card-post-title">
+            <span><a href="{{ .RelPermalink }}" class="card-post-link">{{ .Title | markdownify }}</a></span>
+        </h2>
+        {{ with .Date }}
+            <time class="card-post-date" datetime="{{ .Format "2006-01-02" }}">
+                {{ .Format (site.Params.dateFormat | default "Jan 02, 2006") }}
+            </time>
+        {{ end }}
+        <p class="card-post-summary">{{ .Summary | plainify | truncate 280 }}</p>
     </div>
-</div>
+</article>

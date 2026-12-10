@@ -1,16 +1,17 @@
 {{- define "banner" }}
-    <div class="banner {{ if .IsHome}} uk-flex home" uk-parallax="bgy: -200 {{ end }}">
+    <div class="banner">
         <div class="uk-container uk-container-small banner-top">
-            <h1>404</h1>
+            <p class="banner-wordmark" aria-hidden="true">404</p>
         </div>
     </div>
 {{- end }}
 
 {{ define "main" }}
-    <div class="uk-flex uk-flex-center uk-height-viewport uk-text-center">
-        <div>
-            <h1>{{ i18n "404_title" }}</h1>
-            <p>{{ i18n "404_description" }}</p>
-        </div>
+    <div class="uk-text-center uk-margin-large-bottom">
+        <h1>{{ i18n "404_title" }}</h1>
+        <p>{{ i18n "404_description" }}</p>
+        <a class="uk-button uk-button-primary" href="{{ site.Home.RelPermalink }}">
+            {{ i18n "back_home" }}
+        </a>
     </div>
 {{ end }}

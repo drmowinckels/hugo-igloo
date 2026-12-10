@@ -4,9 +4,10 @@
   </article>
   <section class="timeline timeline-vertical">
     <div class="container">
+    {{ $page := . }}
     {{ with .Resources.GetMatch (printf "**%s" .Params.data) }}
-      {{ range (.Content | transform.Unmarshal ) }}
-        {{ partial "timeline/verti-li.html" . }}
+      {{ range (.Content | transform.Unmarshal) }}
+        {{ partial "timeline/verti-li.html" (merge . (dict "Resources" $page.Resources)) }}
       {{ end }}
     {{ end }}
   </div>

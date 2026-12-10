@@ -1,0 +1,9 @@
+{{- /* Renders one swatch per thumbShape so the clip-paths are built. */ -}}
+{{- range slice "square" "circle" "bevel" "rabbet" "hexagon" "octagon" }}
+<figure class="image-shape" style="margin:0">
+    <div class="border {{ . }}">
+        <div class="shape {{ . }}" style="background-color: var(--ig-primary)"></div>
+    </div>
+    <figcaption class="uk-text-small uk-text-muted">{{ . }}</figcaption>
+</figure>
+{{- end }}

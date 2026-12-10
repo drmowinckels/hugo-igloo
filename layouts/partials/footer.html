@@ -1,53 +1,96 @@
-<div class="section uk-section uk-padding-remove-vertical uk-margin">
-    <div class="banner footer" height="{{ .Site.Params.footerSection.height }}">
+<footer class="section uk-section uk-padding-remove-vertical uk-margin">
+    <div class="banner footer">
         <div class="uk-container">
             <div class="uk-grid" uk-grid>
                 <div class="uk-width-1-2@m">
-                    {{ with .Site.Params.footerSection }}
-                      <h3><i class="fa-regular fa-copyright"></i> {{ now.Year }} Athanasia Mo Mowinckel</h3>
-                      <p>{{ .content | markdownify | safeHTML }}</p>
+                    <p class="footer-copyright">
+                        {{ partial "icons/svg.html" "copyright" }}
+                        {{ now.Year }}
+                        {{ or site.Params.author site.Params.name site.Title }}
+                    </p>
+                    {{ with site.Params.footerSection.content }}
+                      <p>{{ . | markdownify }}</p>
                     {{ end }}
-                  </div>
-              <div class="uk-width-1-2@m">
-                {{ if gt (len .Site.Languages) 1 }}
-                    <div class="uk-navbar-item">
-                        <div class="uk-inline">
-                            <button class="uk-button uk-button-default" type="button">
-                                {{ with .Site.Language }}
-                                    {{ .LanguageName }}
-                                {{ else }}
-                                    Language
-                                {{ end }} 
-                                <span uk-icon="icon: chevron-down"></span>
-                            </button>
-                            <div uk-dropdown="mode: click">
-                                <ul class="uk-nav uk-dropdown-nav">
-                                    {{ range .Site.Languages }}
-                                        {{ $currentPage := . }}
-                                        <li>
-                                            <a href="{{ $currentPage.Permalink }}" 
-                                            hreflang="{{ .Lang }}">
-                                            {{ .LanguageName }}
-                                            </a>
-                                        </li>
-                                    {{ end }}
-                                </ul>
-                            </div>
-                        </div>
+                </div>
+                <div class="uk-width-1-2@m uk-text-right@m footer-links">
+                    {{ with site.Params.social }}
+                    <div class="footer-social">
+                        {{ range . }}{{ partial "social-media.html" . }}{{ end }}
                     </div>
-                {{ end }}
-              </div>
+                    {{ end }}
+
+                    {{ if site.Params.showRSSButton }}
+                      {{ with site.Home.OutputFormats.Get "rss" }}
+                      <a class="uk-icon-button footer-rss" href="{{ .RelPermalink }}"
+                         aria-label="{{ i18n "rss_feed" }}" uk-icon="rss"></a>
+                      {{ end }}
+                    {{ end }}
+
+                    {{ partial "language.html" . }}
+                </div>
             </div>
-          </div>
-          <div class="footer-title uk-text-right">
-            <h1>{{ .Site.Title  | markdownify | safeHTML }}</h1>
+        </div>
+        <div class="footer-title uk-text-right" aria-hidden="true">
+            <span class="footer-wordmark">{{ site.Title }}</span>
         </div>
     </div>
-</div>
+</footer>
+
+{{ if page.Store.Get "preset-switcher" }}{{ partial "preset-switcher.html" . }}{{ end }}
+
+{{- range slice "slider" "filter" "parallax" }}
+  {{- if page.Store.Get (printf "uikit-%s" .) }}
+    {{- with resources.Get (printf "uikit/dist/js/components/%s.min.js" .) | fingerprint }}
+    <script src="{{ .RelPermalink }}" defer></script>
+    {{- end }}
+  {{- end }}
+{{- end }}
 
 {{ if .Store.Get "hasMermaid" }}
+  {{- /* Pinned exactly, not to @11: a floating major means the next visitor
+         runs whatever was published last, as a module in this page's
+         origin. */ -}}
   <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: true });
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches
+      && document.documentElement.dataset.theme !== 'light'
+      || document.documentElement.dataset.theme === 'dark';
+    // Mermaid's own edge labels fall just under 4.5:1 in its dark theme.
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: dark ? 'dark' : 'default',
+      themeVariables: { edgeLabelBackground: dark ? '#1f1f1f' : '#ffffff' },
+    });
   </script>
+{{ end }}
+
+{{- /* KaTeX loads on pages whose source contains maths. The four
+       alternations below are the same four delimiter pairs that
+       renderMathInElement is given at the bottom of this block: if a page
+       matches, KaTeX can typeset it, and if it does not, KaTeX would have
+       nothing to do. Keep the two lists in step.
+
+       An inline $...$ span has to contain a TeX character to count, so prose
+       like "$5 and $10" does not pull in the library. Maths quoted inside a
+       code fence does match, but renderMathInElement skips pre and code, so
+       the only cost is a download. */ -}}
+{{ if findRE `\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]*[\\^_{}][^$\n]*\$` .RawContent 1 }}
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+"
+    crossorigin="anonymous">
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg"
+    crossorigin="anonymous"></script>
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk"
+    crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '\\[', right: '\\]', display: true},
+      {left: '$', right: '$', display: false},
+      {left: '\\(', right: '\\)', display: false}
+    ], ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option']});"></script>
 {{ end }}

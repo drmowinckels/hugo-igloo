@@ -1,2 +1,31 @@
 404_title:  'Oops!'
 404_description: "This page doesn't exist!"
+skip_to_content: 'Skip to content'
+language: 'Language'
+table_of_contents: 'Table of contents'
+cite_this: 'Cite this page'
+close: 'Close'
+back_home: 'Back to the front page'
+main_menu: 'Main menu'
+previous: 'Previous'
+next: 'Next'
+reading_time:
+  one: "{{ . }} min read"
+  other: "{{ . }} min read"
+redirect_notice: "If you are not redirected automatically, follow this link:"
+redirect_missing: "This page is a redirect, but no destination was set."
+view_on_bluesky: "View this post on Bluesky"
+mastodon_post_by: "Mastodon post by @{{ . }}"
+related_posts: "Related posts"
+post_navigation: "Post navigation"
+previous_post: "Previous"
+next_post: "Next"
+comments_need_js: "Comments require JavaScript."
+rss_feed: "RSS feed"
+citation_attribution: "For attribution, please cite this work as"
+citation_bibtex: "BibTeX entry"
+citation_retrieved: "Retrieved from"
+citation_updated: "Updated"
+preview_palette: "Preview this palette"
+switch_to_dark: "Switch to dark mode"
+switch_to_light: "Switch to light mode"

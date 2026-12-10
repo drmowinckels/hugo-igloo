@@ -1,0 +1,16 @@
+{{- /* One main-menu entry, with its dropdown if it has children. */ -}}
+<li>
+    <a href="{{ .URL | relLangURL }}">
+        {{ .Name }}
+        {{- if .HasChildren }} <span uk-icon="chevron-down" aria-hidden="true"></span>{{ end }}
+    </a>
+    {{- if .HasChildren }}
+    <div class="uk-navbar-dropdown">
+        <ul class="uk-nav uk-navbar-dropdown-nav">
+            {{- range .Children }}
+            <li><a href="{{ .URL | relLangURL }}">{{ .Name }}</a></li>
+            {{- end }}
+        </ul>
+    </div>
+    {{- end }}
+</li>

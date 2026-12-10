@@ -16,7 +16,14 @@
 {{ $isRemote := strings.HasPrefix (printf "%s" $image) "http" }}
 
 {{ if $isRemote }}
-  {{ $img.Set "img" (resources.GetRemote (printf "%s" $image)) }}
+  {{- /* One unreachable URL must not fail the build. */ -}}
+  {{ with try (resources.GetRemote (printf "%s" $image)) }}
+    {{ with .Err }}
+      {{ warnf "get_image: %s" . }}
+    {{ else }}
+      {{ $img.Set "img" .Value }}
+    {{ end }}
+  {{ end }}
 {{ else if eq ($img.Get "func") "assets" }}
   {{ $img.Set "img" (resources.Get $image) }}
 {{ else if eq ($img.Get "func") "local" }}

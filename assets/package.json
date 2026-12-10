@@ -1,6 +1,7 @@
 {
   "dependencies": {
-    "tachyons-sass": "^4.9.5",
+    "@fontsource/newsreader": "^5.2.10",
+    "@fontsource/outfit": "^5.2.8",
     "uikit": "^3.17.4"
   }
 }

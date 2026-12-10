@@ -1,44 +1,33 @@
 <meta charset="utf-8" />
-<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<meta
-  name="viewport"
-  content="width=device-width, initial-scale=1, shrink-to-fit=no"
-/>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<!-- Title -->
-<title>{{ if not .IsHome }}{{ .Title  | markdownify | safeHTML }} - {{ end }}{{ site.Title }}</title>
+<title>{{ if not .IsHome }}{{ .Title | plainify }} - {{ end }}{{ site.Title }}</title>
 
-<!-- Meta -->
-<meta name="hugo-igloo" />
+<meta name="theme-color" content="{{ partial "funcs/primary-color.html" . }}">
+<meta name="generator" content="hugo-igloo">
 
-{{ $site_author := or site.Params.name site.Title }}
-<!---->
+{{ $site_author := or site.Params.author site.Params.name site.Title }}
+{{ $description := "" }}
 {{ if eq .Kind "page" }}
-  <meta name="description" content="{{ .Summary  | markdownify | safeHTML  }}" />
+  {{ $description = or .Description .Summary }}
   <meta name="author" content="{{ or .Params.author $site_author }}" />
 {{ else }}
-  <!---->
-  <meta
-    name="description"
-    content="{{ ($.Site.Params.subtitle | default (print `A personal blog`)) | markdownify | safeHTML  }}"
-  />
+  {{ $description = or .Description site.Params.subtitle (printf "A personal blog") }}
   <meta name="author" content="{{ $site_author }}" />
 {{ end }}
+<meta name="description" content="{{ $description | plainify | replaceRE `\s+` " " | chomp | truncate 160 }}" />
 
+{{- /* A redirect page points its canonical at the destination, not itself.
+       Emitted here so there is only ever one canonical on a page. */ -}}
+<link rel="canonical" href="{{ with .Params.redirect }}{{ . | absURL }}{{ else }}{{ .Permalink }}{{ end }}">
 
-{{ range $.Scratch.Get "social_list" }}
-<link rel="preload" as="image" href="{{ printf `%s.svg` . | absURL }}" />
+{{ range .AllTranslations }}
+  <link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">
 {{ end }}
 
-<!-- Generator -->
 {{ hugo.Generator }}
 
-<!-- RSS -->
 {{ range .AlternativeOutputFormats }}
-<link
-  rel="{{ .Rel }}"
-  type="{{ .MediaType.Type }}"
-  href="{{ .Permalink }}"
-  title="{{ site.Title  | markdownify | safeHTML }}"
-/>
+<link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}"
+  title="{{ site.Title | plainify }}" />
 {{ end }}

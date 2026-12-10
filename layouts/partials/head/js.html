@@ -1,16 +1,19 @@
-<!-- highlight.js -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/{{ .Site.Params.aesthetics.highightStyle}}.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<script>hljs.highlightAll();</script>
-
-<!-- uikitjs -->
-{{ with resources.Get "uikit/dist/js/uikit.min.js" }}
-    <script src="{{ .RelPermalink }}"></script>
+{{- /* uikit-core carries everything the theme uses on a plain page: navbar,
+       offcanvas, sticky, dropdown, toggle, icons, svg, cover. Slider, filter
+       and parallax are heavier and page-specific, so footer.html loads them
+       only where a template asked for them via page.Store. */ -}}
+{{ with resources.Get "uikit/dist/js/uikit-core.min.js" | fingerprint }}
+    <script src="{{ .RelPermalink }}" defer></script>
 {{ end }}
-{{ with resources.Get "uikit/dist/js/uikit-icons.min.js" }}
-    <script src="{{ .RelPermalink }}"></script>
+{{ with resources.Get "uikit/dist/js/uikit-icons.min.js" | fingerprint }}
+    <script src="{{ .RelPermalink }}" defer></script>
 {{ end }}
 
-{{ with .Site.Params.clicky }}
-    <script async data-id="{{ . }}" src="//static.getclicky.com/js"></script>
+{{ with site.Params.clicky }}
+    <script async data-id="{{ . }}" src="https://static.getclicky.com/js"></script>
+{{ end }}
+
+{{ with site.Params.analytics.plausible.domain }}
+    <script defer data-domain="{{ . }}"
+        src="{{ site.Params.analytics.plausible.src | default "https://plausible.io/js/script.js" }}"></script>
 {{ end }}

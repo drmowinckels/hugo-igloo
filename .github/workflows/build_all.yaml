@@ -4,8 +4,33 @@ on:
   push:
     branches:
       - main
+  # Without this the build and the checks below never run on a pull request,
+  # which is the one moment they would be useful.
+  pull_request:
 
 jobs:
+  # theme.toml claims a minimum Hugo version. Guessing it from which APIs the
+  # templates use is how this broke once, so the claim is tested: the oldest
+  # supported release and the latest both compile the example site.
+  compat:
+    runs-on: ubuntu-latest
+    name: Builds on Hugo
+    strategy:
+      fail-fast: false
+      matrix:
+        hugo: ['0.158.0', 'latest']
+    steps:
+      - uses: actions/checkout@v3
+      - uses: peaceiris/actions-hugo@v2
+        with:
+          hugo-version: ${{ matrix.hugo }}
+          extended: true
+      - name: Build, treating deprecations as failures
+        run: |
+          cd exampleSite
+          hugo --renderToMemory --themesDir ../.. 2>&1 | tee out.log
+          ! grep -q "deprecated" out.log || { echo "::error::build emitted deprecation warnings"; exit 1; }
+
   build:
     runs-on: ubuntu-latest
     name: Build
@@ -17,8 +42,19 @@ jobs:
     - name: Set up Hugo
       uses: peaceiris/actions-hugo@v2
       with:
-        hugo-version: '0.120.4'
+        hugo-version: '0.158.0'
         extended: true
+
+    # Hugo re-encodes every processed image from scratch without this, which
+    # dominates the run: the theme converts thumbnails, hero images, slider
+    # art and favicons to WebP. The later verification builds reuse the same
+    # cache, so only a cold run pays for it.
+    - name: Cache processed images
+      uses: actions/cache@v4
+      with:
+        path: exampleSite/resources
+        key: hugo-resources-${{ hashFiles('exampleSite/content/**', 'assets/**', 'data/**') }}
+        restore-keys: hugo-resources-
 
     - name: Extract GitHub Pages link
       run: |
@@ -28,33 +64,59 @@ jobs:
         github_pages_link="https://drmowinckels.io/hugo-igloo/"
         echo "gh-pages=$github_pages_link" >> $GITHUB_ENV
 
-    # Build main website
+    # One build. The colour presets are [data-preset] blocks in the CSS, and
+    # the slider cards switch between them in the page.
     - name: Build Hugo site
       run: |
         cd exampleSite && \
-        hugo \
+        hugo --gc --minify --printI18nWarnings \
           --themesDir ../.. \
           --baseURL ${{ env.gh-pages }}
 
-    - name: Build color themes
+    # The preset [data-preset] blocks derive everything from one colour, so
+    # they do NOT exercise igloo-colors.scss's complement/desaturate/invert
+    # derivations. Those only run when `design` is actually set, so each
+    # palette still gets compiled — to memory, nothing is published.
+    - name: Every colour preset compiles
       run: |
-        # Build theme examples
-        themes=("ash" "barbie" "dune" "mint" "moss" "paper" "plum" "poppy" "pumpkin" "teal" "violet" "vlad" "water")
-        for theme in ${themes[@]} ; do
-            echo ++--- $theme ---++
-            cat exampleSite/hugo.toml | sed -e "s/icicle/$theme/g" > exampleSite/hugo_$theme.toml
-            cp exampleSite/content/slider/$theme/penguin.png exampleSite/content/about/
-            cd exampleSite && \
-              hugo \
-                --config hugo_$theme.toml \
-                --themesDir ../.. \
-                --baseURL ${{ env.gh-pages }}/themes/$theme \
-                --destination public/themes/$theme
-            cd -
+        cd exampleSite
+        for d in $(grep -oE '^[a-z]+' ../data/colors.yaml); do
+          echo "-- $d"
+          HUGO_PARAMS_AESTHETICS_DESIGN=$d hugo --renderToMemory --themesDir ../.. --quiet || exit 1
         done
 
+    # presetPreview defaults to off; that path must build too, and the giscus
+    # branch is never compiled with an empty repo.
+    - name: Non-default configurations compile
+      run: |
+        cd exampleSite
+        HUGO_PARAMS_AESTHETICS_PRESETPREVIEW=false hugo --renderToMemory --themesDir ../.. --quiet
+        HUGO_PARAMS_GISCUS_REPO=drmowinckels/hugo-igloo hugo --renderToMemory --themesDir ../.. --quiet
+        # An SVG logo exercises the favicon, navbar logo, hero and OG paths,
+        # none of which can call Hugo's image methods on one.
+        cp content/about/penguin.svg assets/logo.svg
+        HUGO_PARAMS_AESTHETICS_LOGO=logo.svg hugo --renderToMemory --themesDir ../.. --quiet
+        rm -f assets/logo.svg
+
+    # A build exiting 0 does not mean the markup rendered. These are the
+    # behaviours with no other check at all.
+    - name: Smoke-check the built output
+      run: |
+        cd exampleSite/public
+        for f in "index.html:data-theme-toggle" \
+                 "index.html:data-set-preset" \
+                 "moved/index.html:http-equiv" \
+                 "blog/kitchen-sink/index.html:post-nav-link" \
+                 "blog/kitchen-sink/index.html:chroma" \
+                 "blog/kitchen-sink/index.html:katex" \
+                 "timeline/index.html:timeline-dot"; do
+          file="${f%%:*}"; needle="${f##*:}"
+          grep -q "$needle" "$file" || { echo "missing '$needle' in $file"; exit 1; }
+        done
+        grep -q 'data-preset=' igloo-bundle*.css || { echo "preset palettes missing from CSS"; exit 1; }
 
     - name: Deploy production 🚀
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       uses: JamesIves/github-pages-deploy-action@v4
       with:
         branch: gh-pages

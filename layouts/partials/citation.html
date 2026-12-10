@@ -1,32 +1,44 @@
-<div class="uk-margin">
-    <button  class="uk-button uk-button-default" uk-toggle="target: #citation; animation: uk-animation-fade" type="button">
-        Cite me!
+{{- $author := or .Params.author site.Params.author site.Params.name site.Title -}}
+{{- $fmt := site.Params.dateFormat | default "Jan 02, 2006" -}}
+{{- $year := cond (not .Date.IsZero) (.Date.Format "2006") "n.d." -}}
+{{- $key := printf "%s-%s" $year (.Title | urlize) -}}
+
+<div class="uk-margin citation">
+    <button class="uk-button uk-button-default" type="button"
+        uk-toggle="target: #citation; animation: uk-animation-fade"
+        aria-controls="citation">
+        {{ i18n "cite_this" }}
     </button>
+
     <div id="citation" hidden class="uk-margin">
         <div uk-grid class="uk-child-width-1-2@s">
             <div>
-                For attribution, please cite this work as
-                <div class="uk-card uk-card-default uk-card-bod uk-text-breaky">
-                    {{ with .Params.author }}{{ . }} {{ end }}
-                    ({{ .Date.Format (.Site.Params.dateFormat | default "Jan 02, 2006")}}) 
-                    {{ .Params.title }}. 
-                    Retrieved from {{ .Permalink }}.
-                    {{ with .Params.doi }} DOI: {{ printf "https://www.doi.org/%s" . }}{{ end }}
+                <h3 class="citation-heading">{{ i18n "citation_attribution" }}</h3>
+                <div class="uk-card uk-card-default uk-card-body uk-text-break">
+                    {{ $author }}
+                    {{ if not .Date.IsZero }}({{ .Date.Format $fmt }}){{ end }}
+                    {{ .Title | plainify }}.
+                    {{ i18n "citation_retrieved" }} {{ .Permalink }}.
+                    {{- with .Params.doi }} DOI: {{ printf "https://doi.org/%s" . }}{{ end }}
                 </div>
             </div>
             <div>
-                <b>BibTeX citation</b>
-                <div class="uk-card uk-card-default uk-card-body uk-text-break">
-                    @misc{ <br>
-                        {{ printf "%s-%s" (.Date.Format "2006") (.Title | urlize) }},<br>
-                        &emsp;author =  "{{ .Params.author | default .Site.Title }}",<br>
-                        &emsp;title = "{{ .Title }}",<br>
-                        &emsp;url = "{{ .Permalink }}",<br>
-                        &emsp;year = {{ .Date.Format "2006" }},<br>
-                        {{ with .Params.doi }} &emsp;doi = "{{ printf "https://www.doi.org/%s" . }}",<br> {{ end }}
-                        &emsp;updated = "{{ .Lastmod.Format .Site.Params.dateFormat }}"<br>
-                    }
-                </div>
+                <h3 class="citation-heading">{{ i18n "citation_bibtex" }}</h3>
+                {{- /* A <pre> so the entry survives copy and paste intact. */ -}}
+                <pre class="uk-card uk-card-default uk-card-body citation-bibtex"><code>@misc{{ "{" }}{{ $key }},
+  author  = {{ "{" }}{{ $author }}{{ "}" }},
+  title   = {{ "{" }}{{ .Title | plainify }}{{ "}" }},
+  url     = {{ "{" }}{{ .Permalink }}{{ "}" }},
+{{- if not .Date.IsZero }}
+  year    = {{ "{" }}{{ .Date.Format "2006" }}{{ "}" }},
+{{- end }}
+{{- with .Params.doi }}
+  doi     = {{ "{" }}{{ . }}{{ "}" }},
+{{- end }}
+{{- if not .Lastmod.IsZero }}
+  note    = {{ "{" }}{{ i18n "citation_updated" }} {{ .Lastmod.Format $fmt }}{{ "}" }}
+{{- end }}
+{{ "}" }}</code></pre>
             </div>
         </div>
     </div>

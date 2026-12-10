@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest something the theme should do
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: >
+        The problem rather than the solution, where you can — there may be a
+        way to do it already.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you had in mind
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This should be configurable rather than the only behaviour
+        - label: I would be willing to open a pull request for it

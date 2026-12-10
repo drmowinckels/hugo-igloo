@@ -1,0 +1,8 @@
+{{- /* The colour presets from data/colors.yaml as a SCSS map. Bundled only
+       when aesthetics.presetPreview is on, so an ordinary site does not ship
+       fourteen palettes it will never use. */ -}}
+$ig-presets: (
+{{- range $name, $colour := hugo.Data.colors }}
+  "{{ $name }}": {{ $colour }},
+{{- end }}
+);

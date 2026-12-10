@@ -1,11 +1,18 @@
 {{ define "head" }}
-    <meta http-equiv="refresh" content="0;URL={{ .Params.redirect }}" />  
+    {{- with .Params.redirect }}
+    <meta http-equiv="refresh" content="0; url={{ . | absURL }}">
+    {{- end }}
+    <meta name="robots" content="noindex, follow">
 {{ end }}
 
 {{ define "main" }}
     <article class="uk-article">
-        <h1 class="uk-article-title">{{ .Title  | markdownify | safeHTML  }}</h1>
-            If you are not redirected, please follow <a href="{{ .Params.redirect }}">this link</a>.
-        </div>
+        <h1 class="uk-article-title">{{ .Title | markdownify }}</h1>
+        {{ with .Params.redirect }}
+        <p>{{ i18n "redirect_notice" }} <a href="{{ . }}">{{ . }}</a></p>
+        {{ else }}
+        {{ warnf "redirect layout used on %q but no `redirect` param is set" $.Path }}
+        <p>{{ i18n "redirect_missing" }}</p>
+        {{ end }}
     </article>
 {{ end }}

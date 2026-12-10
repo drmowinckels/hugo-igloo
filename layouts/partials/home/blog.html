@@ -1,3 +1,4 @@
+{{ page.Store.Set "uikit-slider" true }}
 <div uk-slider>
     <div class="uk-position-relative uk-visible-toggle" tabindex="-1" uk-slider>
         <ul class="uk-slider-items">
@@ -6,8 +7,8 @@
             {{- end }}
         </ul>
 
-        <a class="uk-position-center-left uk-position-small uk-hidden-hover" href uk-slidenav-previous uk-slider-item="previous"></a>
-        <a class="uk-position-center-right uk-position-small uk-hidden-hover" href uk-slidenav-next uk-slider-item="next"></a>
+        <a class="uk-position-center-left uk-position-small uk-hidden-hover" href uk-slidenav-previous uk-slider-item="previous" aria-label="{{ i18n "previous" }}"></a>
+        <a class="uk-position-center-right uk-position-small uk-hidden-hover" href uk-slidenav-next uk-slider-item="next" aria-label="{{ i18n "next" }}"></a>
 
     </div>
     <ul class="uk-slider-nav uk-dotnav uk-flex-center"></ul>

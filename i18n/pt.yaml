@@ -1,2 +1,31 @@
 404_title:  'Ops!'
 404_description: "Ou você encontrou um bug ou está apenas inventando. Esta página não existe!"
+skip_to_content: 'Ir para o conteúdo'
+language: 'Idioma'
+table_of_contents: 'Índice'
+cite_this: 'Citar esta página'
+close: 'Fechar'
+back_home: 'Voltar ao início'
+main_menu: 'Menu principal'
+previous: 'Anterior'
+next: 'Próximo'
+reading_time:
+  one: "{{ . }} min de leitura"
+  other: "{{ . }} min de leitura"
+redirect_notice: "Se não for redirecionado automaticamente, siga esta ligação:"
+redirect_missing: "Esta página é um redirecionamento, mas nenhum destino foi definido."
+view_on_bluesky: "Ver esta publicação no Bluesky"
+mastodon_post_by: "Publicação do Mastodon de @{{ . }}"
+related_posts: "Publicações relacionadas"
+post_navigation: "Navegação de publicações"
+previous_post: "Anterior"
+next_post: "Próximo"
+comments_need_js: "Os comentários requerem JavaScript."
+rss_feed: "Feed RSS"
+citation_attribution: "Para atribuição, cite este trabalho como"
+citation_bibtex: "Entrada BibTeX"
+citation_retrieved: "Obtido de"
+citation_updated: "Atualizado"
+preview_palette: "Pré-visualizar esta paleta"
+switch_to_dark: "Mudar para o modo escuro"
+switch_to_light: "Mudar para o modo claro"

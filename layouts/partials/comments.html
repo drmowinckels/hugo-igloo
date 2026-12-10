@@ -1,22 +1,36 @@
-<div class="uk-container uk-margin-top">
-    {{- if .Site.Config.Services.Disqus.Shortname }}
+<div class="uk-container uk-margin-top comments">
+    {{- if site.Config.Services.Disqus.Shortname }}
         {{ template "_internal/disqus.html" . }}
     {{- end }}
 
-
-    {{- if .Site.Params.giscus.repo }}
-            <script src="https://giscus.app/client.js"
-                data-repo={{ .Site.Params.giscus.repo }}
-                data-repo-id={{ .Site.Params.giscus.repo_id }}
-                data-category={{ .Site.Params.giscus.category }}
-                data-category-id={{ .Site.Params.giscus.category_id }}
-                data-mapping={{ .Site.Params.giscus.mapping | default "pathname" }}
-                data-reactions-enabled={{ .Site.Params.giscus.reactions_enabled | default "0" }}
-                data-emit-metadata={{ .Site.Params.giscus.emit_metadata | default "0" }}
-                data-theme={{ .Site.Params.giscus.theme | default "light" }}
-                data-lang={{ .Site.Params.giscus.lang | default "en" }}
-                crossorigin="anonymous"
-                async>
-            </script>
+    {{- with site.Params.giscus }}
+      {{- if .repo }}
+        {{- /* giscus takes a URL for a custom theme, so the stylesheet has to
+               be its own file rather than part of the site bundle. It needs
+               the colour variables, hence the concat. */ -}}
+        {{- $theme := .theme -}}
+        {{- if not $theme -}}
+          {{- $parts := slice
+              (resources.Get "igloo-colors.scss" | resources.ExecuteAsTemplate "igloo-colors.scss" $)
+              (resources.Get "igloo-giscus.scss") -}}
+          {{- with $parts | resources.Concat "igloo-giscus-theme.scss" | toCSS (dict "outputStyle" "compressed") | fingerprint -}}
+            {{- $theme = .Permalink -}}
+          {{- end -}}
+        {{- end }}
+        <script src="https://giscus.app/client.js"
+            data-repo="{{ .repo }}"
+            data-repo-id="{{ .repo_id }}"
+            data-category="{{ .category }}"
+            data-category-id="{{ .category_id }}"
+            data-mapping="{{ .mapping | default "pathname" }}"
+            data-reactions-enabled="{{ .reactions_enabled | default "0" }}"
+            data-emit-metadata="{{ .emit_metadata | default "0" }}"
+            data-theme="{{ $theme }}"
+            data-lang="{{ .lang | default site.Language.Lang }}"
+            crossorigin="anonymous"
+            async>
+        </script>
+        <noscript>{{ i18n "comments_need_js" }}</noscript>
+      {{- end }}
     {{- end }}
 </div>

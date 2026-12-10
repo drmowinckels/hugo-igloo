@@ -1,0 +1,8 @@
+{{- /* Fills an image to the thumbnail box. SVGs cannot be processed at all,
+       so they pass through untouched. One `return` only — Hugo rejects a
+       second one in the same partial. Expects an image resource. */ -}}
+{{- $img := . -}}
+{{- if ne $img.MediaType.SubType "svg" -}}
+  {{- $img = $img.Fill "250x289 Center webp q85" -}}
+{{- end -}}
+{{- return $img -}}
