@@ -4,10 +4,10 @@
        untranslated page is a dead end with no way to switch language. */ -}}
 {{ $targets := .AllTranslations }}
 {{ if not .Translations }}{{ $targets = site.Home.AllTranslations }}{{ end }}
-{{ if gt (len hugo.Sites) 1 }}
+{{ if gt (len site.Languages) 1 }}
 <nav class="uk-inline" aria-label="{{ i18n "language" | default "Language" }}">
     <button class="uk-button uk-button-default" type="button" aria-haspopup="true">
-        {{ or site.Language.Label site.Language.Lang }}
+        {{ or site.Language.LanguageName site.Language.Lang }}
         <span uk-icon="icon: chevron-down" aria-hidden="true"></span>
     </button>
     <div uk-dropdown="mode: click">
@@ -15,7 +15,7 @@
             {{ range $targets }}
                 <li {{ if eq .Language.Lang site.Language.Lang }}class="uk-active"{{ end }}>
                     <a href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}">
-                        {{ or .Language.Label .Language.Lang }}
+                        {{ or .Language.LanguageName .Language.Lang }}
                     </a>
                 </li>
             {{ end }}

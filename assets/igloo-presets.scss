@@ -2,7 +2,7 @@
        when aesthetics.presetPreview is on, so an ordinary site does not ship
        fourteen palettes it will never use. */ -}}
 $ig-presets: (
-{{- range $name, $colour := hugo.Data.colors }}
+{{- range $name, $colour := .Site.Data.colors }}
   "{{ $name }}": {{ $colour }},
 {{- end }}
 );

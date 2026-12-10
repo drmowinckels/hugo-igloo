@@ -9,11 +9,11 @@ defaultContentLanguageInSubdir = false
 [languages]
   [languages.en]
     locale = "en-us"
-    label = "English"
+    languageName = "English"
     weight = 1
   [languages.no]
     locale = "nb-no"
-    label = "Norsk"
+    languageName = "Norsk"
     weight = 2
     title = "Iglo"
     [languages.no.params]
