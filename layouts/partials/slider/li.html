@@ -1,3 +1,5 @@
+{{ page.Store.Set "preset-switcher" true }}
+{{- $preset := .Params.preset | default .File.ContentBaseName -}}
 <div class="uk-card uk-card-default colour-card uk-grid-collapse uk-child-width-1-2@s uk-margin uk-flex uk-flex-center uk-flex-middle" uk-grid
     {{ with .Params.color }}style="--colour-card-accent: {{ . }};"{{ end }}>
     <div class="uk-flex-last@s uk-card-media-right uk-cover-container">
@@ -9,19 +11,14 @@
     </div>
     <div>
         <div class="uk-card-body">
-            <h2 class="uk-card-title uk-heading-bullet">
-                <a href="{{ .RelPermalink }}" class="card-post-link">
-                    {{ (.Params.author | default .Title) | markdownify }}
-                </a>
-            </h2>
-            <p>{{ .Summary | plainify | truncate 240 }}</p>
+            <h2 class="uk-card-title uk-heading-bullet">{{ .Title | markdownify }}</h2>
+            {{ with .Summary }}<p>{{ . | plainify | truncate 180 }}</p>{{ end }}
+            {{- /* Repaints the page in this palette by setting data-preset on
+                   <html>; no navigation, no separate build. */ -}}
+            <button type="button" class="uk-button uk-button-primary preset-button"
+                data-set-preset="{{ $preset }}" aria-pressed="false">
+                {{ i18n "preview_palette" }}
+            </button>
         </div>
-        {{ with .Params.social_media }}
-        <div class="uk-card-footer uk-text-right">
-            {{ range . }}
-                {{ partial "social-media.html" . }}
-            {{ end }}
-        </div>
-        {{ end }}
     </div>
 </div>

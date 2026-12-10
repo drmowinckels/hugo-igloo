@@ -215,68 +215,103 @@ $navbar-background: $ig-light-surface;
 
 // -------------------------------------------------------------------------
 // 4. Design tokens
+//
+// Both token sets are mixins taking a primary colour, so the same definition
+// serves the configured palette and every preset in data/colors.yaml. The
+// secondary/emphasis/muted/inverse derivations mirror igloo-colors.scss.
 // -------------------------------------------------------------------------
 
-:root {
-  --ig-primary: #{$primary};
-  --ig-secondary: #{$secondary};
-  --ig-emphasis: #{$emphasis};
-  --ig-inverse: #{$inverse};
+@function ig-secondary($p) { @return desaturate(complement($p), 20%); }
+@function ig-emphasis($p)  { @return darken($p, 10%); }
 
-  --ig-bg: #{$ig-light-bg};
-  --ig-surface: #{$ig-light-surface};
-  --ig-surface-2: #{$ig-light-surface-2};
-  --ig-text: #{$ig-light-text};
-  --ig-heading: #{$ig-light-heading};
-  --ig-muted: #{$ig-light-muted};
-  --ig-border: #{$ig-light-border};
-  --ig-link: #{$ig-light-link};
-  --ig-link-hover: #{$ig-light-link-hover};
+@mixin ig-light-tokens($p, $s: null, $e: null) {
+  $s: if($s == null, ig-secondary($p), $s);
+  $e: if($e == null, ig-emphasis($p), $e);
+
+  --ig-primary: #{$p};
+  --ig-secondary: #{$s};
+  --ig-emphasis: #{$e};
+
+  --ig-bg: #{mix(#fff, $p, 94%)};
+  --ig-surface: #fff;
+  --ig-surface-2: #{mix(#fff, $p, 88%)};
+  --ig-text: #{mix(#000, $p, 82%)};
+  --ig-heading: #{mix(#000, $p, 88%)};
+  --ig-muted: #{mix(#000, $p, 72%)};
+  --ig-border: #{mix(#fff, $p, 72%)};
+  --ig-link: #{mix(#000, $p, 28%)};
+  --ig-link-hover: #{mix(#000, $p, 48%)};
 
   // Fills that carry text, with their paired text colour. Both are derived,
   // so no preset can produce an unreadable label or card.
-  --ig-fill-primary: #{ig-fill($primary)};
-  --ig-on-primary: #{ig-on(ig-fill($primary))};
-  --ig-fill-emphasis: #{ig-fill($emphasis)};
-  --ig-on-emphasis: #{ig-on(ig-fill($emphasis))};
-  --ig-code: #{mix(#000, $secondary, 55%)};
+  --ig-fill-primary: #{ig-fill($p)};
+  --ig-on-primary: #{ig-on(ig-fill($p))};
+  --ig-fill-emphasis: #{ig-fill($e)};
+  --ig-on-emphasis: #{ig-on(ig-fill($e))};
+  --ig-code: #{mix(#000, $s, 55%)};
   // The oversized decorative wordmark in the banner and footer.
-  --ig-wordmark: #{mix(#fff, $primary, 62%)};
-  --ig-banner-text: #{mix(#fff, $primary, 95%)};
-
-  --ig-font-heading: #{$heading-font};
-  --ig-font-body: #{$body-font};
+  --ig-wordmark: #{mix(#fff, $p, 62%)};
+  --ig-banner-text: #{mix(#fff, $p, 95%)};
+  --ig-banner-bg: linear-gradient(135deg, #{darken($p, 5%)} 0%, #{darken($p, 8%)} 50%, #{darken($p, 3%)} 100%);
 
   color-scheme: light;
 }
 
-@mixin ig-dark-tokens {
-  --ig-primary: #{$ig-dark-primary};
-  --ig-bg: #{$ig-dark-bg};
-  --ig-surface: #{$ig-dark-surface};
-  --ig-surface-2: #{$ig-dark-surface-2};
-  --ig-text: #{$ig-dark-text};
-  --ig-heading: #{$ig-dark-heading};
-  --ig-muted: #{$ig-dark-muted};
-  --ig-border: #{$ig-dark-border};
-  --ig-link: #{$ig-dark-link};
-  --ig-link-hover: #{$ig-dark-link-hover};
-  --ig-fill-primary: #{ig-fill($primary)};
-  --ig-on-primary: #{ig-on(ig-fill($primary))};
-  --ig-fill-emphasis: #{ig-fill($emphasis)};
-  --ig-on-emphasis: #{ig-on(ig-fill($emphasis))};
-  --ig-code: #{mix(#fff, $secondary, 65%)};
-  --ig-wordmark: #{mix(#fff, $primary, 52%)};
-  --ig-banner-text: #{mix(#fff, $primary, 95%)};
+@mixin ig-dark-tokens($p, $s: null, $e: null) {
+  $s: if($s == null, ig-secondary($p), $s);
+  $e: if($e == null, ig-emphasis($p), $e);
+
+  --ig-primary: #{mix(#fff, $p, 30%)};
+  --ig-secondary: #{$s};
+  --ig-emphasis: #{$e};
+
+  --ig-bg: #{mix(#000, $p, 88%)};
+  --ig-surface: #{mix(#000, $p, 80%)};
+  --ig-surface-2: #{mix(#000, $p, 72%)};
+  --ig-text: #{mix(#fff, $p, 86%)};
+  --ig-heading: #{mix(#fff, $p, 94%)};
+  --ig-muted: #{mix(#fff, $p, 72%)};
+  --ig-border: #{mix(#fff, $p, 32%)};
+  --ig-link: #{mix(#fff, $p, 55%)};
+  --ig-link-hover: #{mix(#fff, $p, 75%)};
+
+  --ig-fill-primary: #{ig-fill($p)};
+  --ig-on-primary: #{ig-on(ig-fill($p))};
+  --ig-fill-emphasis: #{ig-fill($e)};
+  --ig-on-emphasis: #{ig-on(ig-fill($e))};
+  --ig-code: #{mix(#fff, $s, 65%)};
+  --ig-wordmark: #{mix(#fff, $p, 52%)};
+  --ig-banner-text: #{mix(#fff, $p, 95%)};
+  --ig-banner-bg: linear-gradient(135deg, #{darken($p, 5%)} 0%, #{darken($p, 8%)} 50%, #{darken($p, 3%)} 100%);
 
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { @include ig-dark-tokens; }
+:root {
+  @include ig-light-tokens($primary, $secondary, $emphasis);
+  --ig-font-heading: #{$heading-font};
+  --ig-font-body: #{$body-font};
 }
 
-:root[data-theme="dark"] { @include ig-dark-tokens; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include ig-dark-tokens($primary, $secondary, $emphasis); }
+}
+
+:root[data-theme="dark"] { @include ig-dark-tokens($primary, $secondary, $emphasis); }
+
+// Preset palettes, emitted only when aesthetics.presetPreview is on. The map
+// comes from data/colors.yaml via igloo-presets.scss.
+@if variable-exists(ig-presets) {
+  @each $ig-name, $ig-colour in $ig-presets {
+    :root[data-preset="#{$ig-name}"] { @include ig-light-tokens($ig-colour); }
+
+    @media (prefers-color-scheme: dark) {
+      :root[data-preset="#{$ig-name}"]:not([data-theme="light"]) { @include ig-dark-tokens($ig-colour); }
+    }
+
+    :root[data-preset="#{$ig-name}"][data-theme="dark"] { @include ig-dark-tokens($ig-colour); }
+  }
+}
 
 // -------------------------------------------------------------------------
 // 5. Base
@@ -694,12 +729,7 @@ blockquote {
   position: relative;
   overflow: hidden;
   padding: 0.6rem 0 0;
-  background: linear-gradient(
-    135deg,
-    #{darken($primary, 5%)} 0%,
-    #{darken($primary, 8%)} 50%,
-    #{darken($primary, 3%)} 100%
-  );
+  background: var(--ig-banner-bg);
 
   &::before {
     content: '';
@@ -1587,24 +1617,34 @@ $timeline-dot-top: 1.25rem; // how far down the dot (and date) sit
 .swatch-card {
   position: relative;
   overflow: hidden;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  text-align: inherit;
+
+  &[aria-pressed="true"] { outline: 3px solid var(--ig-heading); outline-offset: -3px; }
 
   img { object-fit: contain; max-height: 70%; }
 
   .swatch-title {
+    display: block;
     margin: 0;
     font-size: 1.2rem;
+    font-family: var(--ig-font-heading);
+    color: #fff;
   }
 
   .uk-panel {
     background: rgba(0, 0, 0, .6);
   }
 
-  .swatch-title a {
-    color: #fff;
-    text-decoration: none;
+}
 
-    &:hover, &:focus-visible { text-decoration: underline; }
-  }
+.preset-button[aria-pressed="true"] {
+  outline: 3px solid var(--ig-heading);
+  outline-offset: 2px;
 }
 
 .mermaid {

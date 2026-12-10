@@ -1,0 +1,29 @@
+{{- /* Flips the whole page between the palettes in data/colors.yaml by
+       setting data-preset on <html>. The cards are links to their own page,
+       so this only enhances them; without JavaScript they still work. */ -}}
+<script>
+(() => {
+  const root = document.documentElement;
+  const KEY = 'igloo-preset';
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved) root.dataset.preset = saved;
+  } catch (e) { /* private mode */ }
+
+  const mark = () => document.querySelectorAll('[data-set-preset]').forEach(el =>
+    el.setAttribute('aria-pressed', String(el.dataset.setPreset === (root.dataset.preset || ''))));
+
+  document.addEventListener('click', e => {
+    const button = e.target.closest('[data-set-preset]');
+    if (!button) return;
+    e.preventDefault();
+    const name = button.dataset.setPreset;
+    if (root.dataset.preset === name) delete root.dataset.preset;
+    else root.dataset.preset = name;
+    try { localStorage.setItem(KEY, root.dataset.preset || ''); } catch (e) { /* private mode */ }
+    mark();
+  });
+
+  mark();
+})();
+</script>

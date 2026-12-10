@@ -36,6 +36,8 @@
     </div>
 </footer>
 
+{{ if page.Store.Get "preset-switcher" }}{{ partial "preset-switcher.html" . }}{{ end }}
+
 {{- range slice "slider" "filter" "parallax" }}
   {{- if page.Store.Get (printf "uikit-%s" .) }}
     {{- with resources.Get (printf "uikit/dist/js/components/%s.min.js" .) | fingerprint }}

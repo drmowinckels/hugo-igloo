@@ -11,6 +11,9 @@
     (resources.Get "igloo-fonts.scss" | resources.ExecuteAsTemplate "igloo-fonts.scss" .)
     (resources.Get "igloo-colors.scss" | resources.ExecuteAsTemplate "igloo-colors.scss" .)
 -}}
+{{- if site.Params.aesthetics.presetPreview }}
+    {{- $parts = $parts | append (resources.Get "igloo-presets.scss" | resources.ExecuteAsTemplate "igloo-presets.scss" .) }}
+{{- end }}
 {{- range site.Params.aesthetics.customSass }}
     {{- $parts = $parts | append (resources.Get .) }}
 {{- end }}

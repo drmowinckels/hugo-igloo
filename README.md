@@ -125,6 +125,32 @@ tokens rather than against raw colours.
 Dark mode follows `prefers-color-scheme`. Setting `data-theme="light"` or
 `data-theme="dark"` on `<html>` overrides it; the theme ships no toggle UI.
 
+## Previewing the colour presets
+
+`data/colors.yaml` holds fourteen palettes. Setting
+
+```toml
+[params.aesthetics]
+  presetPreview = true
+```
+
+emits each one as a `:root[data-preset="<name>"]` block alongside the
+configured palette, in both colour schemes. Setting `data-preset` on `<html>`
+then repaints the whole page — background, banner, fills, links, the lot —
+because every colour in the theme is a `--ig-*` token.
+
+The example site uses this for its colour-scheme gallery: each slider card is
+a button that sets the attribute, remembers the choice in `localStorage` and
+clears it when you press the active one again. This replaces the old process
+of building the whole site once per palette into `public/themes/<name>/`;
+there is one build now, and the preview is a CSS class flip.
+
+The token values a preset produces are identical to those of a site built
+with `design = "<name>"`, so a preview is not an approximation.
+
+Leave `presetPreview` off for a real site — it is about 4KB gzipped of
+palettes you will not use.
+
 ## Adding UIkit components
 
 `assets/igloo-site.scss` imports UIkit component by component rather than the

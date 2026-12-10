@@ -66,6 +66,10 @@ defaultContentLanguageInSubdir = false
         favicon = "favicon.png"      # Path to favicon file from the assets/ directory
         logo    = "theme.png"
 
+        # Emits every palette in data/colors.yaml as a [data-preset] block so
+        # the slider cards can repaint the page. Off by default.
+        presetPreview = true
+
         # icicle, mint, barbie,
         # dune, vlad, poppy,
         # moss, paper, plum, 

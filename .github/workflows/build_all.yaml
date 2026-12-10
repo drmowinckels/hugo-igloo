@@ -17,7 +17,7 @@ jobs:
     - name: Set up Hugo
       uses: peaceiris/actions-hugo@v2
       with:
-        hugo-version: '0.120.4'
+        hugo-version: '0.158.0'
         extended: true
 
     - name: Extract GitHub Pages link
@@ -28,31 +28,14 @@ jobs:
         github_pages_link="https://drmowinckels.io/hugo-igloo/"
         echo "gh-pages=$github_pages_link" >> $GITHUB_ENV
 
-    # Build main website
+    # One build. The colour presets are [data-preset] blocks in the CSS, and
+    # the slider cards switch between them in the page.
     - name: Build Hugo site
       run: |
         cd exampleSite && \
-        hugo \
+        hugo --gc --minify \
           --themesDir ../.. \
           --baseURL ${{ env.gh-pages }}
-
-    - name: Build color themes
-      run: |
-        # Build theme examples
-        themes=("ash" "barbie" "dune" "mint" "moss" "paper" "plum" "poppy" "pumpkin" "teal" "violet" "vlad" "water")
-        for theme in ${themes[@]} ; do
-            echo ++--- $theme ---++
-            cat exampleSite/hugo.toml | sed -e "s/icicle/$theme/g" > exampleSite/hugo_$theme.toml
-            cp exampleSite/content/slider/$theme/penguin.png exampleSite/content/about/
-            cd exampleSite && \
-              hugo \
-                --config hugo_$theme.toml \
-                --themesDir ../.. \
-                --baseURL ${{ env.gh-pages }}/themes/$theme \
-                --destination public/themes/$theme
-            cd -
-        done
-
 
     - name: Deploy production 🚀
       uses: JamesIves/github-pages-deploy-action@v4
