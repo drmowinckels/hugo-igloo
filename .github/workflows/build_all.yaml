@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  # Without this the build and the checks below never run on a pull request,
+  # which is the one moment they would be useful.
+  pull_request:
 
 jobs:
   build:
@@ -80,6 +83,7 @@ jobs:
         grep -q 'data-preset=' igloo-bundle*.css || { echo "preset palettes missing from CSS"; exit 1; }
 
     - name: Deploy production 🚀
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       uses: JamesIves/github-pages-deploy-action@v4
       with:
         branch: gh-pages
